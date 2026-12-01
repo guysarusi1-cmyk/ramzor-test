@@ -4219,6 +4219,13 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .jm-num.on{ background:#e2aa42; color:#1c1a17; border-color:#e2aa42; }
 .jm-pick-row{ display:flex; align-items:center; gap:10px; margin:8px 0; flex-wrap:wrap; }
 .jm-pick-face{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
+/* (1.12) the ships catalog, the card on the phone */
+#jm-ships{ position:fixed; inset:0; z-index:55; background:rgba(10,14,30,.95); display:flex; align-items:center; justify-content:center; }
+#jm-ships[hidden]{ display:none; }
+.jm-ship-cat{ grid-template-columns:repeat(5, 1fr); width:min(96vw, 140vh); }
+.jm-ship-item img{ border-radius:18px; border:0; object-fit:contain; background:radial-gradient(circle at 50% 45%, rgba(120,150,255,.25), transparent 70%); }
+.jm-yest{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0; }
+.jm-curse{ margin-top:10px; opacity:.85; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -9820,7 +9827,10 @@ function srvShowLogin(step, email, again){
       if(a.length < 8){ err('הסיסמה צריכה להיות באורך 8 תווים לפחות.'); return; }
       if(a !== b){ err('שתי הסיסמאות לא זהות. אפשר להקליד שוב.'); return; }
       const { error } = await sbPersonal.auth.updateUser({ password:a, data:{ has_password:true } });
-      if(error){ err('לא הצלחנו לשמור את הסיסמה (' + (error.message || '') + '). אפשר להמשיך ולנסות שוב בפעם הבאה.'); return; }
+      // (Guy 26.11: after a code, many typed the password they already had; the server refuses "the same password" and the person stayed
+      //  on this screen, as if the sign-in failed. That password is hers already: she is in.)
+      if(error && (error.code === 'same_password' || /different from the old/i.test(error.message || ''))){ toast('זו כבר הסיסמה שלך. נכנסים.'); await enter(); return; }
+      if(error){ toast('הסיסמה לא נשמרה. נכנסים בכל זאת; אפשר לבחור סיסמה בכניסה הבאה עם קוד.', 6000); await enter(); return; }          // (the code already signed her in: never stuck here)
       toast('הסיסמה נשמרה. מהפעם הבאה נכנסים איתה.'); await enter();
     }));
     onEnter('plogin-new2', 'plogin-setpw');
@@ -14833,6 +14843,135 @@ if(mercuryOn()){
   // the app: the animals of everybody, for the figures (a moment after the start; nothing waits for it)
   setTimeout(() => { if(typeof sb !== 'undefined' && !document.getElementById('view-display')?.classList.contains('active')) jmLoadApp(); }, 2500);
 }
+
+// ================================ part 1 to the take-off (Guy 1.12.2026; decisions of 27–29.11; scheduling-v96.sql) ================================
+// the ships: 15, numbers fixed (01–15) also when some are taken; a ship chosen by one child is not offered to another
+const JM_SHIPS = Array.from({ length:15 }, (_, i) => 'spacecraft-' + String(i + 1).padStart(2, '0'));
+const jmShipImg = s => 'boards/journey/ships/ship' + s.slice(-2) + '_256.webp';
+const jmShipNum = s => JM_SHIPS.indexOf(s) + 1;
+
+// ---- the phone and the screen: a command that the screen confirms (else "המסך לא מגיב — נסו שוב")
+let jmAckSeq = 0;
+async function jmTvSend(cmd, extra){
+  if(typeof connectTvRemote === 'function') connectTvRemote();
+  for(let i = 0; i < 20 && !(typeof remoteChannel !== 'undefined' && remoteChannel && remoteChannel.state === 'joined'); i++) await waitMs(150);
+  const ack = 'a' + Date.now() + '-' + (++jmAckSeq);
+  if(!sendTvCommand(cmd, Object.assign({ ack }, extra || {}))) return false;
+  for(let i = 0; i < 27; i++){ if(remoteStatus && remoteStatus.jmAck === ack) return true; await waitMs(150); }
+  return false;
+}
+function jmAckBack(c){ try { if(c && c.ack && tvControlChannel && !IS_TV_PREVIEW) tvControlChannel.send({ type:'broadcast', event:'status', payload:Object.assign(tvStatusPayload(), { jmAck:c.ack }) }); } catch(e){} }
+
+// ---- the screen: wait while a catalog is open (a step that came meanwhile is kept and shown after it closes); show over "לילה טוב"
+const jmCatalogOpen = () => ['jm-catalog', 'jm-ships'].some(id => { const el = document.getElementById(id); return el && !el.hidden; });
+async function jmWaitFree(){ for(let i = 0; i < 1200 && jmCatalogOpen(); i++) await waitMs(500); }
+function jmOverNight(on){ const q = document.getElementById('tv-quiet'); if(q) q.style.visibility = on ? 'hidden' : ''; }
+async function jmShowShips(childId){
+  await jmLoad();
+  const taken = new Set(jmRows.filter(r => r.ship && r.child_id !== childId).map(r => r.ship));
+  const view = document.getElementById('view-display'); let el = document.getElementById('jm-ships');
+  if(!el){ el = document.createElement('div'); el.id = 'jm-ships'; view.appendChild(el); }
+  el.innerHTML = `<div class="jm-cat jm-ship-cat">${JM_SHIPS.map((s, i) => taken.has(s) ? '' : `<div class="jm-cat-item jm-ship-item"><img src="${jmShipImg(s)}" alt="" decoding="async"><b>${i + 1}</b></div>`).join('')}</div>`;
+  el.hidden = false; jmOverNight(true); if(typeof tvHold === 'function') tvHold();
+  clearTimeout(jmShowShips.t); jmShowShips.t = setTimeout(jmHideShips, 4 * 60e3);
+}
+function jmHideShips(){
+  const el = document.getElementById('jm-ships'); if(!el || el.hidden) return;
+  el.hidden = true; clearTimeout(jmShowShips.t); jmOverNight(false); if(typeof tvRelease === 'function') tvRelease();
+}
+// the take-off: the animal leaves the top, the chosen ship lands, the animal in the window, the ship takes off (a clip that is missing is skipped)
+async function jmBoardClips(animal, ship){
+  const all = ((await jmClips()).clips || []).filter(x => x.after === 'boarding');
+  const pick = (part, who) => all.find(x => x.part === part && (x.animal === who || x.spacecraft === who));
+  return [pick(1, animal), pick(2, ship), pick(3, animal), pick(4, ship)].filter(Boolean).map(x => JM_MEDIA + x.file);
+}
+async function jmBoard(child, ship){
+  await jmWaitFree();
+  const view = document.getElementById('view-display'); if(!view || !view.classList.contains('active')) return;
+  if(typeof tvHold === 'function') tvHold(); jmOverNight(true);
+  try { for(const u of await jmBoardClips(CHILD_ANIMAL[child.id], ship)) await jmPlay(u); }
+  finally { jmOverNight(false); if(typeof tvRelease === 'function') tvRelease(); const s = document.getElementById('slide-13'); if(s && s.classList.contains('active')) jmRenderBoard(); }
+}
+
+if(mercuryOn()){
+  // a step waits for an open catalog and shows also over the night screen
+  const stepBefore = jmStep;
+  jmStep = async function(child, step){ await jmWaitFree(); jmOverNight(true); try { await stepBefore(child, step); } finally { jmOverNight(false); } };
+  const handle2 = handleTvCommand;
+  handleTvCommand = function(c){
+    const on = document.getElementById('view-display') && document.getElementById('view-display').classList.contains('active') && !IS_TV_PREVIEW;
+    if(c && c.cmd === 'jm_ships'){ if(on){ jmShowShips(c.child); jmAckBack(c); } return; }
+    if(c && c.cmd === 'jm_ships_close'){ jmHideShips(); jmAckBack(c); return; }
+    if(c && c.cmd === 'jm_board'){ if(on){ const ch = roster.find(x => x.id === c.child); if(ch) queueCelebration(() => jmBoard(ch, c.ship)); jmAckBack(c); } return; }
+    if(c && c.cmd === 'jm_catalog'){ const r = handle2(c); if(on) jmAckBack(c); return r; }
+    return handle2(c);
+  };
+}
+
+// ---- the instructor's phone: choosing the ship
+async function jmPickShip(child){
+  const all = await sb.from('child_journeys').select('child_id,ship'); const taken = new Set(((all.data) || []).filter(x => x.ship && x.child_id !== child.id).map(x => x.ship));
+  return new Promise(resolve => {
+    let done = false; const end = v => { if(done) return; done = true; resolve(v); };
+    const sh = portalSheet(`<h2>בחירת חללית · ${escapeHtml(displayName(child))}</h2><div class="pnote" id="jm-sh-msg">פותחים את הקטלוג במסך הילדים...</div>
+      <div class="jm-nums" id="jm-sh-nums" hidden>${JM_SHIPS.map((s, i) => taken.has(s) ? '' : `<button type="button" class="jm-num" data-jm-s="${s}"><b>${i + 1}</b></button>`).join('')}</div>
+      <div class="confirm-actions" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="jm-sh-retry" hidden>נסו שוב</button><button type="button" class="btn ghost" id="jm-sh-later">נבחר אחר כך</button></div>`);
+    const msg = sh.querySelector('#jm-sh-msg'), nums = sh.querySelector('#jm-sh-nums'), retry = sh.querySelector('#jm-sh-retry');
+    const open = async () => { retry.hidden = true; msg.textContent = 'פותחים את הקטלוג במסך הילדים...';
+      if(await jmTvSend('jm_ships', { child:child.id })){ msg.textContent = 'הקטלוג פתוח במסך. לוחצים על המספר שהילד/ה בחר/ה.'; nums.hidden = false; }
+      else { msg.textContent = 'המסך לא מגיב — נסו שוב'; retry.hidden = false; } };
+    retry.addEventListener('click', open); open();
+    sh.querySelector('#jm-sh-later').addEventListener('click', () => { jmTvSend('jm_ships_close', {}); sh.close(); end(null); });
+    sh.querySelectorAll('[data-jm-s]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true; const r = await sb.rpc('journey_set_ship', { p_child:child.id, p_ship:b.dataset.jmS });
+      if(r.error){ b.disabled = false; toast(/taken/.test(r.error.message) ? 'החללית הזו כבר נבחרה. בוחרים מספר אחר.' : /locked/.test(r.error.message) ? 'החללית כבר טסה: אי אפשר להחליף' : 'הבחירה לא נשמרה'); return; }
+      await jmTvSend('jm_ships_close', {}); jmTvSend('jm_board', { child:child.id, ship:b.dataset.jmS });
+      toast(`נבחרה חללית מספר ${jmShipNum(b.dataset.jmS)}`); sh.close(); end(b.dataset.jmS);
+    }));
+  });
+}
+// ---- the instructor's phone: the journey card of a child (what the screen shows is said here too)
+async function jmPanel(child, fb, containerId){
+  const j = await journeyOf(child.id), planets = j && await journeyPlanets();
+  if(!j || !planets) return false;
+  const redraw = () => jmPanel(child, fb, containerId);
+  const t = (await sb.rpc('journey_today', { p_child:child.id })).data || {};
+  const p = planets[j.route[j.planet_idx]] || {}, nm = escapeHtml(displayName(child));
+  const atTop = j.stage === 'fly' && j.step === 0 && !j.planet_idx, waitShip = atTop && !j.ship, started = !!j.last_step_day;
+  const where = waitShip ? 'בפסגה · מחכה לבחירת חללית' : atTop ? `בפסגה · חללית מספר ${jmShipNum(j.ship)} · ממריא/ה` : journeyWhere(j, planets);
+  const animalRow = j.stage === 'climb' && !started ? `<div class="jm-pick-row">${j.animal ? `<img class="jm-pick-face" src="${jmFace(j.animal)}" alt=""><span>חיה מספר ${jmNum(j.animal)}</span>` : '<span>קודם בוחרים חיה</span>'}<button type="button" class="btn ghost small" id="jm-animal">${j.animal ? 'החלפת חיה' : 'בחירת חיה'}</button></div>` : '';
+  const shipRow = waitShip ? `<div class="jm-pick-row"><span>הילד/ה בפסגה. בחירת החללית ממתינה.</span><button type="button" class="btn small" id="jm-ship">בחירת חללית</button></div>`
+    : atTop ? `<div class="jm-pick-row"><img class="jm-pick-face" src="${jmShipImg(j.ship)}" alt=""><span>חללית מספר ${jmShipNum(j.ship)}</span><button type="button" class="btn ghost small" id="jm-ship">החלפת חללית</button></div>` : '';
+  const canStep = !waitShip && !(j.stage === 'climb' && !j.animal);
+  const today = t.step_today ? '<div class="note" style="color:var(--gold);">✅ היום כבר נרשם צעד. הצעד הבא מ-23:00.</div>'
+    : t.curse_today ? '<div class="note" style="color:var(--red);">⚠️ היום סומנה קללה. אין צעד היום.</div>'
+    : canStep ? `<div class="proj-criterion">${escapeHtml(p.question || 'היום הילד/ה התקדם/ה?')}</div><button class="gold-btn moon-main" id="jm-step">הענקת צעד</button>` : '';
+  const yest = canStep && t.yesterday_open ? `<div class="jm-yest"><button type="button" class="btn ghost small" id="jm-yest">צעד על אתמול</button><span class="pnote">אתמול לא נרשם צעד ולא קללה. הצעד ייספר לאתמול.</span></div>` : '';
+  const curse = !t.step_today && !t.curse_today && started ? '<button type="button" class="btn ghost small jm-curse" id="jm-curse">סימון קללה היום</button>' : '';
+  fb.innerHTML = `<div class="protocol prot-gold journey-panel" style="margin-top:14px;">
+      <div class="light-title">🚀 המסע בחלל · ${nm}</div><div class="journey-where">${escapeHtml(where)}</div>
+      ${j.stage === 'climb' || j.stage === 'fly' ? `<div class="journey-dots" aria-hidden="true">${Array.from({ length:JOURNEY_LEN[j.stage] }, (_, i) => `<i class="${i < j.step ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+      ${animalRow}${shipRow}${today}${yest}${curse}</div>`;
+  const on = (id, fn) => { const b = fb.querySelector(id); if(b) b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } finally { redraw(); } }); };
+  on('#jm-animal', () => jmPickAnimal(child, j));
+  on('#jm-ship', async () => { if(j.ship){ const r = await sb.rpc('journey_set_ship', { p_child:child.id, p_ship:'' }); if(r.error){ toast(/locked/.test(r.error.message) ? 'החללית כבר טסה: אי אפשר להחליף' : 'לא נשמר'); return; } } await jmPickShip(child); });
+  on('#jm-curse', async () => { if(!(await confirmSheet({ title:'לסמן קללה היום?', text:'אין צעד במסע היום. צעד שכבר ניתן נשאר.', okLabel:'כן, לסמן', cancelLabel:'חזרה' }))) return;
+    const r = await sb.rpc('journey_curse', { p_child:child.id }); toast(r.error ? '⚠ לא נשמר' : 'סומן. אין צעד היום.'); });
+  const give = async yesterday => {
+    const r = await sb.rpc('journey_step', { p_child:child.id, p_yesterday:yesterday });
+    if(r.error){ toast(/already today/.test(r.error.message) ? 'כבר נרשם צעד ליום הזה' : /cursed/.test(r.error.message) ? 'ביום הזה סומנה קללה' : /ship first/.test(r.error.message) ? 'קודם בוחרים חללית' : '⚠ הצעד לא נשמר — בדקו חיבור ונסו שוב'); return; }
+    const res = r.data || {};
+    logFeedbackEvent(child.id, 'journey', `🚀 ${displayName(child)} התקדם/ה צעד במסע · ${res.stage}:${res.step}${res.milestone ? ' · ' + res.milestone : ''}`);
+    if(typeof sendTvCommand === 'function') sendTvCommand('feedback');
+    if(res.milestone === 'ship'){
+      const now = await confirmSheet({ title:`${displayName(child)} הגיע/ה לפסגה!`, text:'עכשיו בוחרים חללית.', okLabel:'הילד מול המסך — בוחרים חללית', cancelLabel:'הילד לא מול המסך — נבחר חללית אחר כך' });
+      if(now){ await waitMs(9000); await jmPickShip(child); }          // (first the step on the screen, then the catalog)
+    } else toast(`🚀 ${displayName(child)} התקדם/ה צעד במסע${yesterday ? ' (על אתמול)' : ''}`);
+  };
+  on('#jm-step', () => give(false)); on('#jm-yest', () => give(true));
+  return true;
+}
+if(mercuryOn() && typeof journeyPanel === 'function') journeyPanel = jmPanel;
 // ---------- MERCURY: THE SPACE JOURNEY BY SKILLS (stage 4: the frame + the moon route) ----------
 // Every child travels their own route of planets (one skill each; the therapist sets the route). The moon route: 7 steps up the mountain ->
 // the child chooses a ship -> 7 steps to the moon -> a symbol on arrival -> an adventure of 10 steps on the moon -> on to the next planet.
