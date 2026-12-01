@@ -14674,7 +14674,7 @@ async function jmLoadApp(){          // (the staff's app: everybody's animal, fo
 let jmManifest = null, jmManifestAt = 0;
 async function jmClips(){
   if(jmManifest && Date.now() - jmManifestAt < 30 * 60e3) return jmManifest;
-  try { const r = await fetch(JM_MEDIA + 'manifest.json', { cache:'no-store' }); if(r.ok){ jmManifest = await r.json(); jmManifestAt = Date.now(); } } catch(e){}
+  try { const r = await fetch(JM_MEDIA + 'manifest-v2.json', { cache:'no-store' }); if(r.ok){ jmManifest = await r.json(); jmManifestAt = Date.now(); } } catch(e){}
   return jmManifest || { clips:[] };
 }
 async function jmClipFor(animal, step){
