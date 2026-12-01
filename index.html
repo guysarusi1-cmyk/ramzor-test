@@ -4231,6 +4231,9 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 /* (Guy 1.12: bigger) the mountain also uses the strip under the title of the board */
 #slide-13 .tv-journey .jm{ height:calc(100% + 110px); max-height:none; margin-top:-110px; }
 .guided-order-star{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+.kq-order-choice{ display:flex; flex-direction:column; gap:10px; padding:22px 16px; }
+.kq-order-choice h2{ text-align:center; font-size:17px; margin:0 0 8px; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -5981,7 +5984,7 @@ function renderGuidedStep(){
       if(!child || (!isNaN(age) && age < 5)) html += `<div class="age-warning guided-under5">אסור להכניס ילד מתחת לגיל 5 לחדר הרוגע לבד.</div>`;
     }
     if(step.revoke) html += `<button type="button" class="guided-report" id="guided-revoke-btn">בחירת הבונוס לגריעה</button>`;
-    if(step.orderStar) html += `<div class="guided-order-star"><button type="button" class="guided-report" data-order-star="-1">הורדת כוכב סדר</button><button type="button" class="guided-report" data-order-star="1">הוספת כוכב סדר</button></div>`;          // (Guy 1.12, TEST: instead of taking a bonus)
+    if(step.orderStar) html += `<button type="button" class="guided-report" id="guided-order-btn">⭐ כוכבי הסדר</button>`;          // (Guy 1.12, TEST: to the control area: take away / give)
     if(step.cards.length){
       html += `<div class="guided-tabs">${step.cards.map((c,i)=>`<button type="button" class="guided-tab" data-card="${i}" aria-expanded="false">${c.label}</button>`).join('')}</div>`;
       html += `<div id="guided-panel-slot"></div>`;
@@ -5993,7 +5996,7 @@ function renderGuidedStep(){
   if(step.report){
     document.getElementById('guided-report-link').href = REPORT_FORM_URL;
   }
-  body.querySelectorAll('[data-order-star]').forEach(b => b.addEventListener('click', () => orderStar(selectedStaffChild, Number(b.dataset.orderStar))));
+  { const ob = document.getElementById('guided-order-btn'); if(ob) ob.addEventListener('click', () => kqOrderChoice('protocol')); }
   const revokeBtn = document.getElementById('guided-revoke-btn');
   if(revokeBtn) revokeBtn.addEventListener('click', ()=>{
     // hand over to the existing "גריעת בונוס" screen of the kids-screen control area
@@ -15055,9 +15058,38 @@ async function orderStar(childId, delta){
 }
 if(mercuryOn()){
   const last = YELLOW_STEPS.length - 1;
-  if(YELLOW_STEPS[last] && YELLOW_STEPS[last].revoke) YELLOW_STEPS[last] = { name:'כוכב סדר', action:'להוריד כוכב סדר, ולהחזיר אותו כשהילד/ה חוזר/ת לשגרה.', orderStar:true, cards:[] };
+  if(YELLOW_STEPS[last] && YELLOW_STEPS[last].revoke) YELLOW_STEPS[last] = { name:'גריעת כוכב סדר', action:'לומר לילד/ה שיורד כוכב סדר.', orderStar:true, cards:[] };
   if(typeof GOLD !== 'undefined' && GOLD.stars) GOLD.stars.title = 'כוכבי הסדר';
   const sb5 = SLIDES.find(x => x.id === 5); if(sb5) sb5.label = 'כוכבי הסדר';
+}
+
+// Guy 1.12 (correction): in the kids-screen control area "הענקת כוכב" became "כוכבי הסדר": first a choice, take one away or give one,
+// then the child. The last step of the yellow protocol leads to this choice. Taking one away is not shown on the kids' screen.
+function kqOrderBack(){
+  const o = kqOrigin; kqOrigin = null;
+  if(o === 'protocol' || o === 'gold'){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-staff').classList.add('active');
+    showStaffScreen(o === 'protocol' ? 'guided' : 'gold');
+  } else kidsQuickShowColorPicker();
+}
+function kqOrderChoice(origin){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-kids-quick').classList.add('active');
+  kidsQuickShowColorPicker(); kqOrigin = origin || null;
+  document.getElementById('kids-quick-pick-color').style.display = 'none';
+  let el = document.getElementById('kq-order-choice');
+  if(!el){
+    el = document.createElement('div'); el.id = 'kq-order-choice'; el.className = 'card kq-order-choice';
+    el.innerHTML = `<h2>⭐ כוכבי הסדר</h2>
+      <button class="btn ghost project-choice" type="button" data-kq-order="star_minus"><span class="pc-title">גריעת כוכב</span></button>
+      <button class="btn ghost project-choice proj-star" type="button" data-kq-order="star"><span class="pc-title">הענקת כוכב</span></button>
+      <button class="btn ghost kq-order-back" type="button">חזרה</button>`;
+    document.getElementById('kids-quick-pick-color').after(el);
+    el.querySelectorAll('[data-kq-order]').forEach(b => b.addEventListener('click', () => { el.style.display = 'none'; kidsQuickShowChildPicker(b.dataset.kqOrder); }));
+    el.querySelector('.kq-order-back').addEventListener('click', () => { el.style.display = 'none'; kqOrderBack(); });
+  }
+  el.style.display = 'flex';
 }
 // ---------- MERCURY: THE SPACE JOURNEY BY SKILLS (stage 4: the frame + the moon route) ----------
 // Every child travels their own route of planets (one skill each; the therapist sets the route). The moon route: 7 steps up the mountain ->
@@ -21962,6 +21994,7 @@ const KIDS_QUICK_TITLES = {
   yellow: 'בחרו ילד/ה — רמזור צהוב',
   observe: 'בחרו ילד/ה — תצפית לאיש/אשת הטיפול',
 };
+if(mercuryOn()){ KIDS_QUICK_TITLES.star = 'בחרו ילד/ה — הענקת כוכב סדר'; KIDS_QUICK_TITLES.star_minus = 'בחרו ילד/ה — גריעת כוכב סדר'; }
 
 function kidsQuickShowColorPicker(){
   document.getElementById('kids-quick-pick-color').style.display = 'block';
@@ -21970,6 +22003,7 @@ function kidsQuickShowColorPicker(){
   document.getElementById('kids-quick-moon-panel').style.display = 'none';
   document.getElementById('kids-quick-yellow-intro').style.display = 'none';
   document.getElementById('kids-quick-yellow-list').style.display = 'none';
+  { const oc = document.getElementById('kq-order-choice'); if(oc) oc.style.display = 'none'; }
 }
 
 function kidsQuickShowChildPicker(mode){
@@ -21993,6 +22027,11 @@ function kidsQuickShowChildPicker(mode){
         if(starTapLocked) return;
         starTapLocked = true;
         try { await giveStar(selectedStaffChild); }
+        finally { setTimeout(() => { starTapLocked = false; }, 800); }
+      } else if(kidsQuickMode === 'star_minus'){          // (כוכבי הסדר: taking one away; not shown on the kids' screen)
+        if(starTapLocked) return;
+        starTapLocked = true;
+        try { await orderStar(selectedStaffChild, -1); }
         finally { setTimeout(() => { starTapLocked = false; }, 800); }
       } else if(kidsQuickMode === 'brick'){
         if(starTapLocked) return;                      // one tap, one brick
@@ -22026,7 +22065,8 @@ document.getElementById('hub-kids-btn').addEventListener('click', async ()=>{
   document.getElementById('view-kids-quick').classList.add('active');
   kidsQuickShowColorPicker();
 });
-document.getElementById('kq-give-star-btn').addEventListener('click', ()=>{ kqOrigin = null; kidsQuickShowChildPicker('star'); });
+document.getElementById('kq-give-star-btn').addEventListener('click', ()=>{ if(mercuryOn()) return kqOrderChoice(); kqOrigin = null; kidsQuickShowChildPicker('star'); });
+if(mercuryOn()){ const t = document.querySelector('#kq-give-star-btn .pc-title'); if(t) t.textContent = '⭐ כוכבי הסדר'; const u = document.querySelector('#kq-give-star-btn .pc-sub'); if(u) u.textContent = 'הענקה או גריעה.'; }
 document.getElementById('kq-moon-journey-btn').addEventListener('click', ()=>{ kqOrigin = null; kidsQuickShowChildPicker('moon'); });
 document.getElementById('kq-brick-btn').addEventListener('click', ()=>{ kqOrigin = null; kidsQuickShowChildPicker('brick'); });
 if(!mercuryOn()) document.getElementById('kq-observe-btn').style.display = 'none';          // (Mercury is on the test site only)
@@ -22036,6 +22076,7 @@ document.getElementById('gold-give-star-btn').addEventListener('click', ()=> ope
 document.getElementById('gold-moon-journey-btn').addEventListener('click', ()=> openKidsQuickFrom('kq-moon-journey-btn', 'gold'));
 document.getElementById('gold-brick-btn').addEventListener('click', ()=> openKidsQuickFrom('kq-brick-btn', 'gold'));
 document.getElementById('kids-quick-back-to-color').addEventListener('click', ()=>{
+  if((kidsQuickMode === 'star' || kidsQuickMode === 'star_minus') && mercuryOn()){ kqOrderChoice(kqOrigin); return; }          // (back to the take away / give choice)
   if(kidsQuickMode === 'yellow' && kqOrigin === 'protocol'){
     kqOrigin = null;
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
