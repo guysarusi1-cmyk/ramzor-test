@@ -14930,7 +14930,7 @@ if(mercuryOn()){
   const handle2 = handleTvCommand;
   handleTvCommand = function(c){
     const on = document.getElementById('view-display') && document.getElementById('view-display').classList.contains('active') && !IS_TV_PREVIEW;
-    if(c && c.cmd === 'jm_ships'){ if(on){ jmShowShips(c.child); jmAckBack(c); } return; }
+    if(c && c.cmd === 'jm_ships'){ if(on){ jmAckBack(c); queueCelebration(() => jmShowShips(c.child)); } return; }          // (after a step that is still on the screen)
     if(c && c.cmd === 'jm_ships_close'){ jmHideShips(); jmAckBack(c); jmLoad().then(jmPreload); return; }
     if(c && c.cmd === 'jm_board'){ if(on){ const ch = roster.find(x => x.id === c.child); if(ch) queueCelebration(() => jmBoard(ch, c.ship)); jmAckBack(c); } return; }
     if(c && c.cmd === 'jm_catalog'){ const r = handle2(c); if(on) jmAckBack(c); return r; }
@@ -14949,7 +14949,7 @@ async function jmPickShip(child){
       <div class="confirm-actions" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="jm-sh-retry" hidden>נסו שוב</button><button type="button" class="btn ghost" id="jm-sh-later">נבחר אחר כך</button></div>`);
     const msg = sh.querySelector('#jm-sh-msg'), nums = sh.querySelector('#jm-sh-nums'), retry = sh.querySelector('#jm-sh-retry');
     const open = async () => { retry.hidden = true; msg.textContent = 'פותחים את הקטלוג במסך הילדים...';
-      if(await jmTvSend('jm_ships', { child:child.id })){ msg.textContent = 'הקטלוג פתוח במסך. לוחצים על המספר שהילד/ה בחר/ה.'; nums.hidden = false; }
+      if(await jmTvSend('jm_ships', { child:child.id })){ msg.textContent = 'הקטלוג נפתח במסך (אחרי הצעד, אם הוא עוד מוצג). לוחצים על המספר שהילד/ה בחר/ה.'; nums.hidden = false; }
       else { msg.textContent = 'המסך לא מגיב — נסו שוב'; retry.hidden = false; } };
     retry.addEventListener('click', open); open();
     sh.querySelector('#jm-sh-later').addEventListener('click', () => { jmTvSend('jm_ships_close', {}); sh.close(); end(null); });
@@ -14996,7 +14996,7 @@ async function jmPanel(child, fb, containerId){
     if(typeof sendTvCommand === 'function') sendTvCommand('feedback');
     if(res.milestone === 'ship'){
       const now = await confirmSheet({ title:`${displayName(child)} הגיע/ה לפסגה!`, text:'עכשיו בוחרים חללית.', okLabel:'הילד מול המסך — בוחרים חללית', cancelLabel:'הילד לא מול המסך — נבחר חללית אחר כך' });
-      if(now){ await waitMs(9000); await jmPickShip(child); }          // (first the step on the screen, then the catalog)
+      if(now) await jmPickShip(child);          // (the screen opens the catalog right after the step it is showing)
     } else toast(`🚀 ${displayName(child)} התקדם/ה צעד במסע${yesterday ? ' (על אתמול)' : ''}`);
   };
   on('#jm-step', () => give(false)); on('#jm-yest', () => give(true));
