@@ -14695,19 +14695,38 @@ const jmClimbers = () => jmRows.filter(r => r.stage === 'climb' && roster.some(c
 
 // ---- the cache of the next clips (one each child, nothing else is kept)
 const JM_CACHE = 'jm-clips-v1';
+// (Guy 1.12: some clips stuttered) the screen never plays a clip while it is still downloading: the next clips of every child are kept ready
+// (the next step; from step 6 also the take-off: the exit, the landing of a ship, the window, the take-off), and a clip that is not ready
+// is first downloaded whole, and only then played
 async function jmPreload(){
   if(typeof caches === 'undefined' || typeof IS_TV_PREVIEW !== 'undefined' && IS_TV_PREVIEW) return;
-  const want = [];
-  for(const r of jmClimbers()){ const a = CHILD_ANIMAL[r.child_id]; const u = a && await jmClipFor(a, r.step + 1); if(u) want.push(u); }
+  if(jmPreload.busy) return; jmPreload.busy = true;
   try {
+    const want = [], all = ((await jmClips()).clips || []).filter(x => x.after === 'boarding');
+    for(const r of jmRows.filter(r => roster.some(c => c.id === r.child_id))){
+      const a = CHILD_ANIMAL[r.child_id]; if(!a) continue;
+      if(r.stage === 'climb'){ const u = await jmClipFor(a, r.step + 1); if(u) want.push(u); }
+      if((r.stage === 'climb' && r.step >= 6) || (r.stage === 'fly' && r.step === 0)){
+        all.filter(x => x.animal === a || (r.ship && x.spacecraft === r.ship)).forEach(x => want.push(JM_MEDIA + x.file));
+      }
+    }
     const cache = await caches.open(JM_CACHE);
-    for(const req of await cache.keys()) if(!want.includes(req.url)) await cache.delete(req);          // (only the next clips stay)
-    for(const u of want){ if(!(await cache.match(u))){ const res = await fetch(u); if(res.ok) await cache.put(u, res); } }          // (one after the other, quietly)
-  } catch(e){}
+    for(const req of await cache.keys()) if(!want.includes(req.url)) await cache.delete(req);          // (only what may be needed soon stays)
+    for(const u of want){ if(!(await cache.match(u))){ try { const res = await fetch(u); if(res.ok) await cache.put(u, res); } catch(e){} } }          // (one after the other, quietly)
+  } catch(e){} finally { jmPreload.busy = false; }
 }
 async function jmClipSrc(url){
-  try { if(typeof caches !== 'undefined'){ const hit = await caches.match(url); if(hit) return URL.createObjectURL(await hit.blob()); } } catch(e){}
-  return url;          // (not in the cache: straight from the storage; the player waits a little for it, else only the walk is shown)
+  try {
+    if(typeof caches !== 'undefined'){
+      const cache = await caches.open(JM_CACHE); let hit = await cache.match(url);
+      if(!hit){          // (not ready: download it whole first, up to 20 seconds; the screen waits on the map meanwhile)
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+        try { const res = await fetch(url, { signal:ctl.signal }); if(res.ok){ await cache.put(url, res.clone()); hit = res; } } catch(e){} finally { clearTimeout(t); }
+      }
+      if(hit) return URL.createObjectURL(await hit.blob());
+    }
+  } catch(e){}
+  return null;          // (it could not be downloaded: no clip, only the walk; nothing gets stuck)
 }
 
 // ---- the board
@@ -14773,7 +14792,7 @@ async function jmStep(child, step){          // (Guy 1.12: first the clip of the
 // one clip in full screen, from the cache when it is there; when it does not start within a few seconds, it is skipped (nothing gets stuck)
 async function jmPlay(url){
   const v = document.createElement('video'); v.className = 'jm-video'; v.playsInline = true; v.preload = 'auto';
-  const src = await jmClipSrc(url); v.src = src; document.body.appendChild(v);
+  const src = await jmClipSrc(url); if(!src) return; v.src = src; document.body.appendChild(v);
   try {
     const ready = await Promise.race([new Promise(r => v.addEventListener('canplay', () => r(true), { once:true })), waitMs(9000).then(() => false)]);
     if(!ready) return;
@@ -14842,7 +14861,7 @@ if(mercuryOn()){
   const handleBefore = handleTvCommand;
   handleTvCommand = function(c){
     if(c && c.cmd === 'jm_catalog' && !IS_TV_PREVIEW && document.getElementById('view-display').classList.contains('active')){ jmShowCatalog(c.child); return; }
-    if(c && c.cmd === 'jm_catalog_close'){ jmHideCatalog(); return; }
+    if(c && c.cmd === 'jm_catalog_close'){ jmHideCatalog(); jmLoad().then(jmPreload); return; }
     return handleBefore(c);
   };
   // the app: the animals of everybody, for the figures (a moment after the start; nothing waits for it)
@@ -14907,7 +14926,7 @@ if(mercuryOn()){
   handleTvCommand = function(c){
     const on = document.getElementById('view-display') && document.getElementById('view-display').classList.contains('active') && !IS_TV_PREVIEW;
     if(c && c.cmd === 'jm_ships'){ if(on){ jmShowShips(c.child); jmAckBack(c); } return; }
-    if(c && c.cmd === 'jm_ships_close'){ jmHideShips(); jmAckBack(c); return; }
+    if(c && c.cmd === 'jm_ships_close'){ jmHideShips(); jmAckBack(c); jmLoad().then(jmPreload); return; }
     if(c && c.cmd === 'jm_board'){ if(on){ const ch = roster.find(x => x.id === c.child); if(ch) queueCelebration(() => jmBoard(ch, c.ship)); jmAckBack(c); } return; }
     if(c && c.cmd === 'jm_catalog'){ const r = handle2(c); if(on) jmAckBack(c); return r; }
     return handle2(c);
@@ -14987,6 +15006,7 @@ if(mercuryOn() && typeof journeyOf === 'function'){
     return r.data || journeyDefault(childId);
   };
 }
+if(mercuryOn() && !(typeof IS_TV_PREVIEW !== 'undefined' && IS_TV_PREVIEW)) setInterval(() => { const v = document.getElementById('view-display'); if(v && v.classList.contains('active')) jmLoad().then(jmPreload); }, 3 * 60e3);          // (the screen keeps the next clips ready)
 // ---------- MERCURY: THE SPACE JOURNEY BY SKILLS (stage 4: the frame + the moon route) ----------
 // Every child travels their own route of planets (one skill each; the therapist sets the route). The moon route: 7 steps up the mountain ->
 // the child chooses a ship -> 7 steps to the moon -> a symbol on arrival -> an adventure of 10 steps on the moon -> on to the next planet.
