@@ -4228,6 +4228,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .jm-curse{ margin-top:10px; opacity:.85; }
 /* (Guy 1.12: bigger) the mountain also uses the strip under the title of the board */
 #slide-13 .tv-journey .jm{ height:calc(100% + 110px); max-height:none; margin-top:-110px; }
+.guided-order-star{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -5978,6 +5979,7 @@ function renderGuidedStep(){
       if(!child || (!isNaN(age) && age < 5)) html += `<div class="age-warning guided-under5">אסור להכניס ילד מתחת לגיל 5 לחדר הרוגע לבד.</div>`;
     }
     if(step.revoke) html += `<button type="button" class="guided-report" id="guided-revoke-btn">בחירת הבונוס לגריעה</button>`;
+    if(step.orderStar) html += `<div class="guided-order-star"><button type="button" class="guided-report" data-order-star="-1">הורדת כוכב סדר</button><button type="button" class="guided-report" data-order-star="1">הוספת כוכב סדר</button></div>`;          // (Guy 1.12, TEST: instead of taking a bonus)
     if(step.cards.length){
       html += `<div class="guided-tabs">${step.cards.map((c,i)=>`<button type="button" class="guided-tab" data-card="${i}" aria-expanded="false">${c.label}</button>`).join('')}</div>`;
       html += `<div id="guided-panel-slot"></div>`;
@@ -5989,6 +5991,7 @@ function renderGuidedStep(){
   if(step.report){
     document.getElementById('guided-report-link').href = REPORT_FORM_URL;
   }
+  body.querySelectorAll('[data-order-star]').forEach(b => b.addEventListener('click', () => orderStar(selectedStaffChild, Number(b.dataset.orderStar))));
   const revokeBtn = document.getElementById('guided-revoke-btn');
   if(revokeBtn) revokeBtn.addEventListener('click', ()=>{
     // hand over to the existing "גריעת בונוס" screen of the kids-screen control area
@@ -15014,6 +15017,25 @@ if(mercuryOn()){
   const jmLabel = () => { const l = document.getElementById('slide-label'); if(l) l.style.visibility = carouselIndex === 13 ? 'hidden' : ''; };
   const showBefore = showSlide; showSlide = async function(i){ const r = showBefore(i); jmLabel(); return r; };
   const interruptBefore = interruptToSlide; interruptToSlide = async function(i, f, h){ const r = interruptBefore(i, f, h); jmLabel(); return r; };
+}
+// ---------- כוכבי הסדר (Guy 1.12.2026; TEST only for now, like the journey: mercuryOn) ----------
+// The stars are now called "כוכבי הסדר". The last step of the yellow protocol no longer takes a bonus away: there the instructor takes an
+// order star away, or gives one back. Taking one away is never celebrated on the kids' screen (only the phones know it).
+async function orderStar(childId, delta){
+  const child = roster.find(c => c.id === childId);
+  if(!child){ toast('קודם בוחרים ילד/ה'); return; }
+  if(delta > 0) return giveStar(childId);
+  const r = await updateChildState(childId, s => (s.stars || 0) > 0 ? { set:{ stars:(s.stars || 0) - 1 }, guard:['stars'] } : null);
+  if(!r.ok){ toast(r.reason === 'declined' ? `ל${displayName(child)} אין כוכבי סדר להוריד` : '⚠ לא נשמר — בדקו חיבור ונסו שוב'); return false; }
+  logFeedbackEvent(child.id, 'star_minus', `${displayName(child)}: ירד כוכב סדר`);
+  toast(`ירד כוכב סדר ל${displayName(child)} — נשארו ${r.after.stars}`);
+  return true;
+}
+if(mercuryOn()){
+  const last = YELLOW_STEPS.length - 1;
+  if(YELLOW_STEPS[last] && YELLOW_STEPS[last].revoke) YELLOW_STEPS[last] = { name:'כוכב סדר', action:'להוריד כוכב סדר, ולהחזיר אותו כשהילד/ה חוזר/ת לשגרה.', orderStar:true, cards:[] };
+  if(typeof GOLD !== 'undefined' && GOLD.stars) GOLD.stars.title = 'כוכבי הסדר';
+  const sb5 = SLIDES.find(x => x.id === 5); if(sb5) sb5.label = 'כוכבי הסדר';
 }
 // ---------- MERCURY: THE SPACE JOURNEY BY SKILLS (stage 4: the frame + the moon route) ----------
 // Every child travels their own route of planets (one skill each; the therapist sets the route). The moon route: 7 steps up the mountain ->
