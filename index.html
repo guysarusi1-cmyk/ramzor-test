@@ -14802,10 +14802,10 @@ function jmHideCatalog(){
 async function jmPickAnimal(child, j){
   await jmLoadApp();
   const taken = new Set(Object.entries(CHILD_ANIMAL).filter(([id]) => id !== child.id).map(([, a]) => a)), mine = CHILD_ANIMAL[child.id] || j.animal || null;
-  const tv = sendTvCommand('jm_catalog', { child:child.id });
+  const tv = await jmTvSend('jm_catalog', { child:child.id });          // (the screen confirms; else the choice is made here, by the tiny pictures)
   return new Promise(resolve => {
     const sh = portalSheet(`<h2>איזו חיה ${escapeHtml(displayName(child))} בוחר/ת?</h2>
-      <div class="pnote">${tv ? 'הקטלוג פתוח גם במסך הילדים. לוחצים על החיה שהילד/ה בחר/ה.' : 'אין חיבור למסך בחדר. בוחרים כאן.'}</div>
+      <div class="pnote">${tv ? 'הקטלוג פתוח גם במסך הילדים. לוחצים על החיה שהילד/ה בחר/ה.' : 'המסך לא מגיב. אפשר לבחור כאן, לפי התמונות.'}</div>
       <div class="jm-nums">${JM_ANIMALS.map((a, i) => taken.has(a) ? '' : `<button type="button" class="jm-num${a === mine ? ' on' : ''}" data-jm-a="${a}"><img src="${jmFaceSm(a)}" alt="" loading="lazy" decoding="async"><b>${i + 1}</b></button>`).join('')}</div>
       <div class="confirm-actions" style="grid-template-columns:1fr"><button type="button" class="btn ghost" data-close>סגירה</button></div>`);
     const done = v => { sendTvCommand('jm_catalog_close', {}); resolve(v); };
@@ -14972,6 +14972,14 @@ async function jmPanel(child, fb, containerId){
   return true;
 }
 if(mercuryOn() && typeof journeyPanel === 'function') journeyPanel = jmPanel;
+// (Guy 27–29.11: at the opening of the pilot everybody starts at the bottom of the mountain, also a child who walked the old journey)
+if(mercuryOn() && typeof journeyOf === 'function'){
+  journeyOf = async function(childId){
+    const r = await sb.from('child_journeys').select('*').eq('child_id', childId).maybeSingle();
+    if(r.error) return null;
+    return r.data || journeyDefault(childId);
+  };
+}
 // ---------- MERCURY: THE SPACE JOURNEY BY SKILLS (stage 4: the frame + the moon route) ----------
 // Every child travels their own route of planets (one skill each; the therapist sets the route). The moon route: 7 steps up the mountain ->
 // the child chooses a ship -> 7 steps to the moon -> a symbol on arrival -> an adventure of 10 steps on the moon -> on to the next planet.
