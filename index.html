@@ -15009,6 +15009,12 @@ if(mercuryOn() && typeof journeyOf === 'function'){
   };
 }
 if(mercuryOn() && !(typeof IS_TV_PREVIEW !== 'undefined' && IS_TV_PREVIEW)) setInterval(() => { const v = document.getElementById('view-display'); if(v && v.classList.contains('active')) jmLoad().then(jmPreload); }, 3 * 60e3);          // (the screen keeps the next clips ready)
+// (Guy 1.12) on the mountain board the board's title is not shown: the mountain covered part of it
+if(mercuryOn()){
+  const jmLabel = () => { const l = document.getElementById('slide-label'); if(l) l.style.visibility = carouselIndex === 13 ? 'hidden' : ''; };
+  const showBefore = showSlide; showSlide = async function(i){ const r = showBefore(i); jmLabel(); return r; };
+  const interruptBefore = interruptToSlide; interruptToSlide = async function(i, f, h){ const r = interruptBefore(i, f, h); jmLabel(); return r; };
+}
 // ---------- MERCURY: THE SPACE JOURNEY BY SKILLS (stage 4: the frame + the moon route) ----------
 // Every child travels their own route of planets (one skill each; the therapist sets the route). The moon route: 7 steps up the mountain ->
 // the child chooses a ship -> 7 steps to the moon -> a symbol on arrival -> an adventure of 10 steps on the moon -> on to the next planet.
