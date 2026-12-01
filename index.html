@@ -4207,7 +4207,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .jm-video.on{ opacity:1; }
 #jm-catalog{ position:fixed; inset:0; z-index:55; background:rgba(20,18,15,.94); display:flex; align-items:center; justify-content:center; }
 #jm-catalog[hidden]{ display:none; }
-.jm-cat{ display:grid; grid-template-columns:repeat(6, 1fr); gap:2.2vmin 3vmin; padding:3vmin; width:min(96vw, 150vh); }
+.jm-cat{ display:grid; grid-template-columns:repeat(6, 1fr); gap:2.4vmin 2.6vmin; padding:2vmin; width:min(96vw, calc((100vh - 16vmin) * 1.12)); }          /* (6 x 5 fit the height of any screen: Guy 1.12) */
 .jm-cat-item{ position:relative; }
 .jm-cat-item img{ display:block; width:100%; aspect-ratio:1; border-radius:50%; object-fit:cover; border:4px solid #fff; }
 .jm-cat-item b{ position:absolute; left:50%; bottom:-1.2vmin; transform:translateX(-50%); min-width:5.4vmin; padding:.3vmin 1.2vmin; border-radius:99px; background:#e2aa42; color:#1c1a17;
@@ -4222,7 +4222,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 /* (1.12) the ships catalog, the card on the phone */
 #jm-ships{ position:fixed; inset:0; z-index:55; background:rgba(10,14,30,.95); display:flex; align-items:center; justify-content:center; }
 #jm-ships[hidden]{ display:none; }
-.jm-ship-cat{ grid-template-columns:repeat(5, 1fr); width:min(96vw, 140vh); }
+.jm-ship-cat{ grid-template-columns:repeat(5, 1fr); width:min(96vw, calc((100vh - 12vmin) * 1.55)); }
 .jm-ship-item img{ border-radius:18px; border:0; object-fit:contain; background:radial-gradient(circle at 50% 45%, rgba(120,150,255,.25), transparent 70%); }
 .jm-yest{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0; }
 .jm-curse{ margin-top:10px; opacity:.85; }
