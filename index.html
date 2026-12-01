@@ -4193,7 +4193,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 #view-tw .tw-build-acts{ margin:8px 0 4px; }
 #view-tw a.tw-wa-group{ text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }          /* (a button, not a link: Guy 26.11) */
 /* ---------- the mountain map of the space journey on the kids' screen, and the animals' catalog (Guy 26.11.2026; TEST) ---------- */
-.tv-journey .jm{ position:relative; width:min(100%, calc((100vh - 150px) * 1672 / 941)); aspect-ratio:1672 / 941; margin:0 auto; overflow:hidden; border-radius:18px; }
+.tv-journey .jm{ position:relative; width:min(100%, calc((100vh - 200px) * 1672 / 941)); aspect-ratio:1672 / 941; margin:0 auto; overflow:hidden; border-radius:18px; }
 .tv-journey .jm-cam{ position:absolute; inset:0; transition:transform .5s cubic-bezier(.4,0,.2,1); will-change:transform; }
 .tv-journey .jm-bg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .tv-journey .jm-faces{ position:absolute; inset:0; }
@@ -4203,9 +4203,9 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .tv-journey .jm-face.jm-me img{ border-color:#e2aa42; box-shadow:0 0 0 4px rgba(226,170,66,.55), 0 6px 14px rgba(0,0,0,.4); }
 @keyframes jm-float{ 0%, 100%{ transform:translateY(0); } 50%{ transform:translateY(-4%); } }
 @media (prefers-reduced-motion: reduce){ .tv-journey .jm-face img{ animation:none; } .tv-journey .jm-cam{ transition:none; } }
-.jm-video{ position:fixed; inset:0; width:100vw; height:100vh; object-fit:contain; background:#000; z-index:60; opacity:0; transition:opacity .3s; }
+.jm-video{ position:fixed; inset:0; width:100vw; height:100vh; object-fit:contain; background:#000; z-index:2147483000; opacity:0; transition:opacity .3s; }
 .jm-video.on{ opacity:1; }
-#jm-catalog{ position:fixed; inset:0; z-index:55; background:rgba(20,18,15,.94); display:flex; align-items:center; justify-content:center; }
+#jm-catalog{ position:fixed; inset:0; z-index:2147482000; background:rgba(20,18,15,.94); display:flex; align-items:center; justify-content:center; }
 #jm-catalog[hidden]{ display:none; }
 .jm-cat{ display:grid; grid-template-columns:repeat(6, 1fr); gap:2.4vmin 2.6vmin; padding:2vmin; width:min(96vw, calc((100vh - 16vmin) * 1.12)); }          /* (6 x 5 fit the height of any screen: Guy 1.12) */
 .jm-cat-item{ position:relative; }
@@ -4220,7 +4220,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .jm-pick-row{ display:flex; align-items:center; gap:10px; margin:8px 0; flex-wrap:wrap; }
 .jm-pick-face{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
 /* (1.12) the ships catalog, the card on the phone */
-#jm-ships{ position:fixed; inset:0; z-index:55; background:rgba(10,14,30,.95); display:flex; align-items:center; justify-content:center; }
+#jm-ships{ position:fixed; inset:0; z-index:2147482000; background:rgba(10,14,30,.95); display:flex; align-items:center; justify-content:center; }
 #jm-ships[hidden]{ display:none; }
 .jm-ship-cat{ grid-template-columns:repeat(5, 1fr); width:min(96vw, calc((100vh - 12vmin) * 1.55)); }
 .jm-ship-item img{ border-radius:18px; border:0; object-fit:contain; background:radial-gradient(circle at 50% 45%, rgba(120,150,255,.25), transparent 70%); }
@@ -14682,6 +14682,14 @@ async function jmClipFor(animal, step){
   const c = ((await jmClips()).clips || []).find(x => x.world === 'himalaya' && x.animal === name && x.step === step && !x.after);
   return c ? JM_MEDIA + c.file : null;
 }
+// (Guy 1.12) only an animal with all its clips (7 steps, the exit and the window) and a ship with its landing and take-off are offered;
+// one that gets its clips in the list is offered by itself
+async function jmComplete(){
+  const c = (await jmClips()).clips || [], has = (k, v, f) => c.some(x => x[k] === v && f(x));
+  const animals = new Set(JM_ANIMALS.filter(a => [1, 2, 3, 4, 5, 6, 7].every(n => has('animal', a, x => x.step === n && !x.after)) && [1, 3].every(p => has('animal', a, x => x.part === p))));
+  const ships = new Set(Array.from({ length:15 }, (_, i) => 'spacecraft-' + String(i + 1).padStart(2, '0')).filter(sh => [2, 4].every(p => has('spacecraft', sh, x => x.part === p))));
+  return { animals, ships };
+}
 // the climbers: stage 'climb' (step 0–6); after step 7 the child is in the ship (stage 'fly')
 const jmClimbers = () => jmRows.filter(r => r.stage === 'climb' && roster.some(c => c.id === r.child_id));
 
@@ -14737,31 +14745,26 @@ async function jmRenderBoard(){
 }
 
 // ---- a step: closer, the walk, the clip, back
-async function jmStep(child, step){
+async function jmStep(child, step){          // (Guy 1.12: first the clip of the climb, then the whole mountain with the face walking to the next station)
   if(typeof tvdOff === 'function' && tvdOff('celebration')) return;
   const view = document.getElementById('view-display'); if(!view || !view.classList.contains('active')) return;
-  const before = jmSpots()[child.id];
   if(typeof tvHold === 'function') tvHold();
-  jmWire(); await showSlide(13);          // (the map, as it is after the step: the face is already at the new station)
-  const el = document.getElementById('tv-journey'), cam = el.querySelector('.jm-cam'), face = el.querySelector(`[data-jm="${CSS.escape(child.id)}"]`);
+  let face = null;
   try {
-    if(face && cam){
-      const after = jmSpots()[child.id] || before, from = before || [JM_START[0], JM_START[1], after[2]];
-      const box = cam.getBoundingClientRect(), k = box.width / JM_W;
-      // the face starts where it was, and walks
-      face.style.transition = 'none'; face.style.transform = `translate(${(from[0] - after[0]) * k}px, ${(from[1] - after[1]) * k}px)`; face.classList.add('jm-me');
-      // the camera: twice as close, on the middle of the way
-      const mx = (from[0] + after[0]) / 2, my = (from[1] + after[1]) / 2, z = 1.9;
-      cam.style.transformOrigin = '0 0';
-      cam.style.transform = `translate(${box.width / 2 - mx * k * z}px, ${box.height / 2 - my * k * z}px) scale(${z})`;
-      await waitMs(550);
-      face.style.transition = 'transform 1.5s cubic-bezier(.45,.05,.35,1)'; face.style.transform = 'translate(0, 0)';
-      await waitMs(1600);
-    }
+    await jmLoad();
     const a = CHILD_ANIMAL[child.id], url = a && await jmClipFor(a, step);
     if(url) await jmPlay(url);
+    jmWire(); await showSlide(13);          // (the whole mountain; the face is already at the new station)
+    const el = document.getElementById('tv-journey'), cam = el && el.querySelector('.jm-cam'); face = el && el.querySelector(`[data-jm="${CSS.escape(child.id)}"]`);
+    const after = jmSpots()[child.id];
+    if(face && cam && after){
+      const prev = step <= 1 ? JM_START : JM_ST[step - 2][0], k = cam.getBoundingClientRect().width / JM_W;
+      face.style.transition = 'none'; face.style.transform = `translate(${(prev[0] - after[0]) * k}px, ${(prev[1] - after[1]) * k}px)`; face.classList.add('jm-me');
+      await waitMs(400);
+      face.style.transition = 'transform 2s cubic-bezier(.45,.05,.35,1)'; face.style.transform = 'translate(0, 0)';
+      await waitMs(3600);          // (the walk, and a moment to see where the child is now)
+    }
   } finally {
-    if(cam){ cam.style.transform = ''; await waitMs(550); }
     if(face) face.classList.remove('jm-me');
     if(typeof tvRelease === 'function') tvRelease();
     jmPreload();
@@ -14772,7 +14775,7 @@ async function jmPlay(url){
   const v = document.createElement('video'); v.className = 'jm-video'; v.playsInline = true; v.preload = 'auto';
   const src = await jmClipSrc(url); v.src = src; document.body.appendChild(v);
   try {
-    const ready = await Promise.race([new Promise(r => v.addEventListener('canplay', () => r(true), { once:true })), waitMs(5000).then(() => false)]);
+    const ready = await Promise.race([new Promise(r => v.addEventListener('canplay', () => r(true), { once:true })), waitMs(9000).then(() => false)]);
     if(!ready) return;
     try { v.muted = !(typeof tvSoundReady === 'function' && tvSoundReady()); await v.play(); } catch(e){ v.muted = true; try { await v.play(); } catch(e2){ return; } }
     v.classList.add('on');
@@ -14788,7 +14791,8 @@ async function jmShowCatalog(childId){
   const taken = new Set(Object.entries(CHILD_ANIMAL).filter(([id]) => id !== childId).map(([, a]) => a));
   const view = document.getElementById('view-display'); let el = document.getElementById('jm-catalog');
   if(!el){ el = document.createElement('div'); el.id = 'jm-catalog'; view.appendChild(el); }
-  el.innerHTML = `<div class="jm-cat">${JM_ANIMALS.map((a, i) => taken.has(a) ? '' : `<div class="jm-cat-item"><img src="${jmFace(a)}" alt="" decoding="async"><b>${i + 1}</b></div>`).join('')}</div>`;
+  const full = (await jmComplete()).animals;
+  el.innerHTML = `<div class="jm-cat">${JM_ANIMALS.map((a, i) => taken.has(a) || !full.has(a) ? '' : `<div class="jm-cat-item"><img src="${jmFace(a)}" alt="" decoding="async"><b>${i + 1}</b></div>`).join('')}</div>`;
   el.hidden = false; if(typeof tvHold === 'function') tvHold();
   clearTimeout(jmShowCatalog.t); jmShowCatalog.t = setTimeout(jmHideCatalog, 4 * 60e3);
 }
@@ -14802,11 +14806,12 @@ function jmHideCatalog(){
 async function jmPickAnimal(child, j){
   await jmLoadApp();
   const taken = new Set(Object.entries(CHILD_ANIMAL).filter(([id]) => id !== child.id).map(([, a]) => a)), mine = CHILD_ANIMAL[child.id] || j.animal || null;
+  const full = (await jmComplete()).animals;
   const tv = await jmTvSend('jm_catalog', { child:child.id });          // (the screen confirms; else the choice is made here, by the tiny pictures)
   return new Promise(resolve => {
     const sh = portalSheet(`<h2>איזו חיה ${escapeHtml(displayName(child))} בוחר/ת?</h2>
       <div class="pnote">${tv ? 'הקטלוג פתוח גם במסך הילדים. לוחצים על החיה שהילד/ה בחר/ה.' : 'המסך לא מגיב. אפשר לבחור כאן, לפי התמונות.'}</div>
-      <div class="jm-nums">${JM_ANIMALS.map((a, i) => taken.has(a) ? '' : `<button type="button" class="jm-num${a === mine ? ' on' : ''}" data-jm-a="${a}"><img src="${jmFaceSm(a)}" alt="" loading="lazy" decoding="async"><b>${i + 1}</b></button>`).join('')}</div>
+      <div class="jm-nums">${JM_ANIMALS.map((a, i) => taken.has(a) || !full.has(a) ? '' : `<button type="button" class="jm-num${a === mine ? ' on' : ''}" data-jm-a="${a}"><img src="${jmFaceSm(a)}" alt="" loading="lazy" decoding="async"><b>${i + 1}</b></button>`).join('')}</div>
       <div class="confirm-actions" style="grid-template-columns:1fr"><button type="button" class="btn ghost" data-close>סגירה</button></div>`);
     const done = v => { sendTvCommand('jm_catalog_close', {}); resolve(v); };
     sh.querySelectorAll('[data-jm-a]').forEach(b => b.addEventListener('click', async () => {
@@ -14871,7 +14876,8 @@ async function jmShowShips(childId){
   const taken = new Set(jmRows.filter(r => r.ship && r.child_id !== childId).map(r => r.ship));
   const view = document.getElementById('view-display'); let el = document.getElementById('jm-ships');
   if(!el){ el = document.createElement('div'); el.id = 'jm-ships'; view.appendChild(el); }
-  el.innerHTML = `<div class="jm-cat jm-ship-cat">${JM_SHIPS.map((s, i) => taken.has(s) ? '' : `<div class="jm-cat-item jm-ship-item"><img src="${jmShipImg(s)}" alt="" decoding="async"><b>${i + 1}</b></div>`).join('')}</div>`;
+  const full = (await jmComplete()).ships;
+  el.innerHTML = `<div class="jm-cat jm-ship-cat">${JM_SHIPS.map((s, i) => taken.has(s) || !full.has(s) ? '' : `<div class="jm-cat-item jm-ship-item"><img src="${jmShipImg(s)}" alt="" decoding="async"><b>${i + 1}</b></div>`).join('')}</div>`;
   el.hidden = false; jmOverNight(true); if(typeof tvHold === 'function') tvHold();
   clearTimeout(jmShowShips.t); jmShowShips.t = setTimeout(jmHideShips, 4 * 60e3);
 }
@@ -14910,11 +14916,12 @@ if(mercuryOn()){
 
 // ---- the instructor's phone: choosing the ship
 async function jmPickShip(child){
+  const full = (await jmComplete()).ships;
   const all = await sb.from('child_journeys').select('child_id,ship'); const taken = new Set(((all.data) || []).filter(x => x.ship && x.child_id !== child.id).map(x => x.ship));
   return new Promise(resolve => {
     let done = false; const end = v => { if(done) return; done = true; resolve(v); };
     const sh = portalSheet(`<h2>בחירת חללית · ${escapeHtml(displayName(child))}</h2><div class="pnote" id="jm-sh-msg">פותחים את הקטלוג במסך הילדים...</div>
-      <div class="jm-nums" id="jm-sh-nums" hidden>${JM_SHIPS.map((s, i) => taken.has(s) ? '' : `<button type="button" class="jm-num" data-jm-s="${s}"><b>${i + 1}</b></button>`).join('')}</div>
+      <div class="jm-nums" id="jm-sh-nums" hidden>${JM_SHIPS.map((s, i) => taken.has(s) || !full.has(s) ? '' : `<button type="button" class="jm-num" data-jm-s="${s}"><b>${i + 1}</b></button>`).join('')}</div>
       <div class="confirm-actions" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="jm-sh-retry" hidden>נסו שוב</button><button type="button" class="btn ghost" id="jm-sh-later">נבחר אחר כך</button></div>`);
     const msg = sh.querySelector('#jm-sh-msg'), nums = sh.querySelector('#jm-sh-nums'), retry = sh.querySelector('#jm-sh-retry');
     const open = async () => { retry.hidden = true; msg.textContent = 'פותחים את הקטלוג במסך הילדים...';
