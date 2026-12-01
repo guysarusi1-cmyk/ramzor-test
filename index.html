@@ -14777,8 +14777,8 @@ async function jmStep(child, step){          // (Guy 1.12: first the clip of the
   try {
     await jmLoad();
     const a = CHILD_ANIMAL[child.id], url = a && await jmClipFor(a, step);
-    if(url) await jmPlay(url);
-    jmWire(); await showSlide(13);          // (the whole mountain; the face is already at the new station)
+    if(url) await jmPlay(url, true);
+    jmWire(); await showSlide(13); await waitMs(150); jmDrop();          // (the whole mountain under the last frame, then the frame goes)
     const el = document.getElementById('tv-journey'), cam = el && el.querySelector('.jm-cam'); face = el && el.querySelector(`[data-jm="${CSS.escape(child.id)}"]`);
     const after = jmSpots()[child.id];
     if(face && cam && after){
@@ -14789,24 +14789,37 @@ async function jmStep(child, step){          // (Guy 1.12: first the clip of the
       await waitMs(3600);          // (the walk, and a moment to see where the child is now)
     }
   } finally {
+    jmDrop();
     if(face) face.classList.remove('jm-me');
     if(typeof tvRelease === 'function') tvRelease();
     jmPreload();
   }
 }
 // one clip in full screen, from the cache when it is there; when it does not start within a few seconds, it is skipped (nothing gets stuck)
-async function jmPlay(url){
+// hold = more follows (another clip, or the map): the last frame stays on the screen until the next thing is ready (Guy 1.12: no jump to the kids' screen between clips)
+let jmHeld = null;
+async function jmDrop(){ const v = jmHeld; jmHeld = null; if(!v) return; v.classList.remove('on'); await waitMs(300); v.remove(); if(v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); }
+async function jmPlay(url, hold){
   const v = document.createElement('video'); v.className = 'jm-video'; v.playsInline = true; v.preload = 'auto';
-  const src = await jmClipSrc(url); if(!src) return; v.src = src; document.body.appendChild(v);
+  const src = await jmClipSrc(url); if(!src){ if(!hold) jmDrop(); return; } v.src = src; document.body.appendChild(v);
+  let keep = false;
   try {
     const ready = await Promise.race([new Promise(r => v.addEventListener('canplay', () => r(true), { once:true })), waitMs(9000).then(() => false)]);
     if(!ready) return;
     try { v.muted = !(typeof tvSoundReady === 'function' && tvSoundReady()); await v.play(); } catch(e){ v.muted = true; try { await v.play(); } catch(e2){ return; } }
-    v.classList.add('on');
+    v.classList.add('on'); v.style.zIndex = '2147483001';
+    if(jmHeld){ const old = jmHeld; jmHeld = null; old.remove(); if(old.src.startsWith('blob:')) URL.revokeObjectURL(old.src); }
     await Promise.race([new Promise(r => v.addEventListener('ended', r, { once:true })), waitMs(((v.duration || 9) + 2) * 1000)]);
+    keep = !!hold;
   } finally {
-    v.classList.remove('on'); await waitMs(300); v.remove(); if(src.startsWith('blob:')) URL.revokeObjectURL(src);
+    v.style.zIndex = '';
+    if(keep){ jmHeld = v; }
+    else { v.classList.remove('on'); await waitMs(300); v.remove(); if(src.startsWith('blob:')) URL.revokeObjectURL(src); if(!hold) jmDrop(); }
   }
+}
+// a clip that comes next is downloaded while the current one plays
+async function jmWarm(url){
+  try { if(typeof caches === 'undefined') return; const c = await caches.open(JM_CACHE); if(!(await c.match(url))){ const r = await fetch(url); if(r.ok) await c.put(url, r); } } catch(e){}
 }
 
 // ---- the animals' catalog on the kids' screen (the instructor opens it from the app; the child points, the instructor presses the number)
@@ -14919,8 +14932,8 @@ async function jmBoard(child, ship){
   await jmWaitFree();
   const view = document.getElementById('view-display'); if(!view || !view.classList.contains('active')) return;
   if(typeof tvHold === 'function') tvHold(); jmOverNight(true);
-  try { for(const u of await jmBoardClips(CHILD_ANIMAL[child.id], ship)) await jmPlay(u); }
-  finally { jmOverNight(false); if(typeof tvRelease === 'function') tvRelease(); const s = document.getElementById('slide-13'); if(s && s.classList.contains('active')) jmRenderBoard(); }
+  try { const us = await jmBoardClips(CHILD_ANIMAL[child.id], ship); us.slice(1).forEach(jmWarm); for(let i = 0; i < us.length; i++) await jmPlay(us[i], i < us.length - 1); }
+  finally { await jmDrop(); jmOverNight(false); if(typeof tvRelease === 'function') tvRelease(); const s = document.getElementById('slide-13'); if(s && s.classList.contains('active')) jmRenderBoard(); }
 }
 
 if(mercuryOn()){
