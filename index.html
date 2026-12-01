@@ -4205,6 +4205,8 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 @media (prefers-reduced-motion: reduce){ .tv-journey .jm-face img{ animation:none; } .tv-journey .jm-cam{ transition:none; } }
 .jm-video{ position:fixed; inset:0; width:100vw; height:100vh; object-fit:contain; background:#000; z-index:2147483000; opacity:0; transition:opacity .3s; }
 .jm-video.on{ opacity:1; }
+#jm-curtain{ position:fixed; inset:0; background:#000; z-index:2147482999; opacity:0; pointer-events:none; transition:opacity .3s; }
+#jm-curtain.on{ opacity:1; transition:none; }
 #jm-catalog{ position:fixed; inset:0; z-index:2147482000; background:rgba(20,18,15,.94); display:flex; align-items:center; justify-content:center; }
 #jm-catalog[hidden]{ display:none; }
 .jm-cat{ display:grid; grid-template-columns:repeat(6, 1fr); gap:2.4vmin 2.6vmin; padding:2vmin; width:min(96vw, calc((100vh - 16vmin) * 1.12)); }          /* (6 x 5 fit the height of any screen: Guy 1.12) */
@@ -14777,8 +14779,8 @@ async function jmStep(child, step){          // (Guy 1.12: first the clip of the
   try {
     await jmLoad();
     const a = CHILD_ANIMAL[child.id], url = a && await jmClipFor(a, step);
-    if(url) await jmPlay(url, true);
-    jmWire(); await showSlide(13); await waitMs(150); jmDrop();          // (the whole mountain under the last frame, then the frame goes)
+    if(url){ jmCurtain(true); await jmPlay(url, true); }
+    jmWire(); await showSlide(13); await waitMs(150); jmCurtain(false); jmDrop();          // (the whole mountain under the last frame, then the frame goes)
     const el = document.getElementById('tv-journey'), cam = el && el.querySelector('.jm-cam'); face = el && el.querySelector(`[data-jm="${CSS.escape(child.id)}"]`);
     const after = jmSpots()[child.id];
     if(face && cam && after){
@@ -14789,7 +14791,7 @@ async function jmStep(child, step){          // (Guy 1.12: first the clip of the
       await waitMs(3600);          // (the walk, and a moment to see where the child is now)
     }
   } finally {
-    jmDrop();
+    jmCurtain(false); jmDrop();
     if(face) face.classList.remove('jm-me');
     if(typeof tvRelease === 'function') tvRelease();
     jmPreload();
@@ -14798,6 +14800,13 @@ async function jmStep(child, step){          // (Guy 1.12: first the clip of the
 // one clip in full screen, from the cache when it is there; when it does not start within a few seconds, it is skipped (nothing gets stuck)
 // hold = more follows (another clip, or the map): the last frame stays on the screen until the next thing is ready (Guy 1.12: no jump to the kids' screen between clips)
 let jmHeld = null;
+// a black curtain under the clips for a whole sequence: a TV may drop a video layer for a moment, and then black is seen, never the kids' screen (Guy 1.12)
+function jmCurtain(on){
+  let el = document.getElementById('jm-curtain');
+  if(!el){ el = document.createElement('div'); el.id = 'jm-curtain'; document.body.appendChild(el); }
+  clearTimeout(jmCurtain.t);
+  if(on){ el.classList.add('on'); jmCurtain.t = setTimeout(() => jmCurtain(false), 120e3); } else el.classList.remove('on');
+}
 async function jmDrop(){ const v = jmHeld; jmHeld = null; if(!v) return; v.classList.remove('on'); await waitMs(300); v.remove(); if(v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); }
 async function jmPlay(url, hold){
   const v = document.createElement('video'); v.className = 'jm-video'; v.playsInline = true; v.preload = 'auto';
@@ -14931,9 +14940,9 @@ async function jmBoardClips(animal, ship){
 async function jmBoard(child, ship){
   await jmWaitFree();
   const view = document.getElementById('view-display'); if(!view || !view.classList.contains('active')) return;
-  if(typeof tvHold === 'function') tvHold(); jmOverNight(true);
+  if(typeof tvHold === 'function') tvHold(); jmOverNight(true); jmCurtain(true);
   try { const us = await jmBoardClips(CHILD_ANIMAL[child.id], ship); us.slice(1).forEach(jmWarm); for(let i = 0; i < us.length; i++) await jmPlay(us[i], i < us.length - 1); }
-  finally { await jmDrop(); jmOverNight(false); if(typeof tvRelease === 'function') tvRelease(); const s = document.getElementById('slide-13'); if(s && s.classList.contains('active')) jmRenderBoard(); }
+  finally { await jmDrop(); jmCurtain(false); jmOverNight(false); if(typeof tvRelease === 'function') tvRelease(); const s = document.getElementById('slide-13'); if(s && s.classList.contains('active')) jmRenderBoard(); }
 }
 
 if(mercuryOn()){
@@ -14945,7 +14954,7 @@ if(mercuryOn()){
     const on = document.getElementById('view-display') && document.getElementById('view-display').classList.contains('active') && !IS_TV_PREVIEW;
     if(c && c.cmd === 'jm_ships'){ if(on){ jmAckBack(c); queueCelebration(() => jmShowShips(c.child)); } return; }          // (after a step that is still on the screen)
     if(c && c.cmd === 'jm_ships_close'){ jmHideShips(); jmAckBack(c); jmLoad().then(jmPreload); return; }
-    if(c && c.cmd === 'jm_board'){ if(on){ const ch = roster.find(x => x.id === c.child); if(ch) queueCelebration(() => jmBoard(ch, c.ship)); jmAckBack(c); } return; }
+    if(c && c.cmd === 'jm_board'){ if(on){ const ch = roster.find(x => x.id === c.child); if(ch){ jmCurtain(true); jmHideShips(); queueCelebration(() => jmBoard(ch, c.ship)); } jmAckBack(c); } return; }          // (black at once, the catalog closes under it)
     if(c && c.cmd === 'jm_catalog'){ const r = handle2(c); if(on) jmAckBack(c); return r; }
     return handle2(c);
   };
@@ -14969,7 +14978,7 @@ async function jmPickShip(child){
     sh.querySelectorAll('[data-jm-s]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true; const r = await sb.rpc('journey_set_ship', { p_child:child.id, p_ship:b.dataset.jmS });
       if(r.error){ b.disabled = false; toast(/taken/.test(r.error.message) ? 'החללית הזו כבר נבחרה. בוחרים מספר אחר.' : /locked/.test(r.error.message) ? 'החללית כבר טסה: אי אפשר להחליף' : 'הבחירה לא נשמרה'); return; }
-      await jmTvSend('jm_ships_close', {}); jmTvSend('jm_board', { child:child.id, ship:b.dataset.jmS });
+      jmTvSend('jm_board', { child:child.id, ship:b.dataset.jmS });          // (the screen closes the catalog itself, under the black curtain)
       toast(`נבחרה חללית מספר ${jmShipNum(b.dataset.jmS)}`); sh.close(); end(b.dataset.jmS);
     }));
   });
