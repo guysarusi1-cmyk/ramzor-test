@@ -14696,7 +14696,7 @@ const jmClimbers = () => jmRows.filter(r => r.stage === 'climb' && roster.some(c
 // ---- the cache of the next clips (one each child, nothing else is kept)
 const JM_CACHE = 'jm-clips-v1';
 // (Guy 1.12: some clips stuttered) the screen never plays a clip while it is still downloading: the next clips of every child are kept ready
-// (the next step; from step 6 also the take-off: the exit, the landing of a ship, the window, the take-off), and a clip that is not ready
+// (the next two steps; from step 5 also the take-off: the exit, the landing of a ship, the window, the take-off), and a clip that is not ready
 // is first downloaded whole, and only then played
 async function jmPreload(){
   if(typeof caches === 'undefined' || typeof IS_TV_PREVIEW !== 'undefined' && IS_TV_PREVIEW) return;
@@ -14705,8 +14705,8 @@ async function jmPreload(){
     const want = [], all = ((await jmClips()).clips || []).filter(x => x.after === 'boarding');
     for(const r of jmRows.filter(r => roster.some(c => c.id === r.child_id))){
       const a = CHILD_ANIMAL[r.child_id]; if(!a) continue;
-      if(r.stage === 'climb'){ const u = await jmClipFor(a, r.step + 1); if(u) want.push(u); }
-      if((r.stage === 'climb' && r.step >= 6) || (r.stage === 'fly' && r.step === 0)){
+      if(r.stage === 'climb') for(const n of [r.step + 1, r.step + 2]){ if(n <= 7){ const u = await jmClipFor(a, n); if(u) want.push(u); } }          // (Guy 1.12: the next two steps)
+      if((r.stage === 'climb' && r.step >= 5) || (r.stage === 'fly' && r.step === 0)){
         all.filter(x => x.animal === a || (r.ship && x.spacecraft === r.ship)).forEach(x => want.push(JM_MEDIA + x.file));
       }
     }
