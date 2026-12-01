@@ -4193,7 +4193,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 #view-tw .tw-build-acts{ margin:8px 0 4px; }
 #view-tw a.tw-wa-group{ text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }          /* (a button, not a link: Guy 26.11) */
 /* ---------- the mountain map of the space journey on the kids' screen, and the animals' catalog (Guy 26.11.2026; TEST) ---------- */
-.tv-journey .jm{ position:relative; width:min(100%, calc((100vh - 200px) * 1672 / 941)); aspect-ratio:1672 / 941; margin:0 auto; overflow:hidden; border-radius:18px; }
+.tv-journey .jm{ position:relative; height:100%; max-height:100%; width:auto; max-width:100%; aspect-ratio:1672 / 941; margin:0 auto; overflow:hidden; border-radius:18px; }          /* (as big as the board allows, the whole mountain: Guy 1.12) */
 .tv-journey .jm-cam{ position:absolute; inset:0; transition:transform .5s cubic-bezier(.4,0,.2,1); will-change:transform; }
 .tv-journey .jm-bg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .tv-journey .jm-faces{ position:absolute; inset:0; }
@@ -4226,6 +4226,8 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .jm-ship-item img{ border-radius:18px; border:0; object-fit:contain; background:radial-gradient(circle at 50% 45%, rgba(120,150,255,.25), transparent 70%); }
 .jm-yest{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0; }
 .jm-curse{ margin-top:10px; opacity:.85; }
+/* (Guy 1.12: bigger) the mountain also uses the strip under the title of the board */
+#slide-13 .tv-journey .jm{ height:calc(100% + 110px); max-height:none; margin-top:-110px; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
