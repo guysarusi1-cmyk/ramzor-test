@@ -4240,6 +4240,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .confirm-actions:has(.confirm-two){ flex-direction:column-reverse; align-items:stretch; }
 .confirm-actions:has(.confirm-two) .btn{ width:100%; white-space:nowrap; font-size:17px; }
 .jm-num-ship img{ border-radius:8px; object-fit:contain; max-width:52px; }
+:is(.lbl, .star-card-name, .tvb-name, .sum-name, .cel-name):empty{ display:none; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -5077,6 +5078,11 @@ function uid(){ return 'c' + Date.now() + Math.floor(Math.random()*1000); }
 // first name + last initial only — used everywhere, including the kids' TV (age is never shown there)
 function displayName(c){
   return c.lastInitial ? `${c.firstName} ${c.lastInitial}'` : c.firstName;
+}
+// the kids' screen: a child who chose an animal is shown by the animal only, never by name (Guy 2.12; the phones keep the names)
+function tvName(c){
+  const tv = document.getElementById('view-display'), onTv = tv && tv.classList.contains('active');
+  return c && onTv && typeof CHILD_ANIMAL !== 'undefined' && CHILD_ANIMAL[c.id] ? '' : displayName(c);
 }
 // management screen only, where the age helps tell children apart when editing the list
 function displayNameWithAge(c){
@@ -6365,7 +6371,7 @@ function bigWallHtml(child, count, newBrick, strength, why){
         <div class="wall-base"><span>${nameTagHtml(child)}</span></div>
       </div>
       ${strength ? `<div class="wall-strength">${escapeHtml(strength)}</div>` : ''}
-      ${count >= WALL_BRICKS && newBrick ? `<div class="wall-done">המקדש של ${escapeHtml(displayName(child))}<br>הושלם!</div>` : ''}
+      ${count >= WALL_BRICKS && newBrick ? `<div class="wall-done">${tvName(child) ? `המקדש של ${escapeHtml(tvName(child))}<br>` : 'המקדש '}הושלם!</div>` : ''}
     </div>`;
 }
 
@@ -6464,8 +6470,8 @@ function characterAvatarHtml(key){
 }
 // a name with the character next to it (wall, celebration, lists)
 function nameTagHtml(child, nameHtml){
-  const k = characterFor(child.id), name = nameHtml || escapeHtml(displayName(child));
-  return k ? `<span class="nametag">${characterAvatarHtml(k)}<span class="nametag-name">${name}</span></span>` : name;
+  const k = characterFor(child.id), name = nameHtml || escapeHtml(tvName(child));
+  return k ? `<span class="nametag">${characterAvatarHtml(k)}${name ? `<span class="nametag-name">${name}</span>` : ''}</span>` : name;
 }
 // a tiny character (or the initials when the child has none) for crowded lines such as "who lost a bonus"
 function tinyKidHtml(child){
@@ -6588,7 +6594,7 @@ function starCardHtml(child, stars){
   let dots = '';
   for(let i=0;i<STAR_MAX_DOTS;i++) dots += `<div class="star-dot${i<filled?' filled':''}"></div>`;
   const extra = stars > STAR_MAX_DOTS ? `<div class="star-count-extra">×${stars}</div>` : '';
-  return `${avatarHtml(child)}<div class="star-card-name">${displayName(child)}</div><div class="star-card-dots">${dots}</div>${extra}`;
+  return `${avatarHtml(child)}<div class="star-card-name">${tvName(child)}</div><div class="star-card-dots">${dots}</div>${extra}`;
 }
 
 function updateStarDots(card, prevStars, newStars){
@@ -6734,7 +6740,7 @@ async function renderMoonBoard(opts){
 
   diffRenderMarkers(el, positions, (child, steps) => {
     const badge = steps >= 7 ? `<span class="badge">🌙</span>` : '';
-    return `<div style="position:relative;">${avatarHtml(child)}${badge}</div><div class="lbl">${displayName(child)}</div>`;
+    return `<div style="position:relative;">${avatarHtml(child)}${badge}</div><div class="lbl">${tvName(child)}</div>`;
   });
   hideOneMarker(el, opts.hideChildId);
 }
@@ -6875,7 +6881,7 @@ async function renderMercuryBoard(opts){
     // math above. Cap height too so every marker has a similar, predictable footprint.
     const maxHeightPx = Math.round(widthPx * 1.3);
     const icon = ship ? shipHtml(child, 'ship-icon', `max-width:${widthPx}px; max-height:${maxHeightPx}px; width:auto; height:auto;`) : avatarHtml(child);        // (with the child's character in the ship's window)
-    return `<div style="position:relative; width:${widthPx}px; display:flex; justify-content:center;">${icon}${badge}</div><div class="lbl">${displayName(child)}</div>`;
+    return `<div style="position:relative; width:${widthPx}px; display:flex; justify-content:center;">${icon}${badge}</div><div class="lbl">${tvName(child)}</div>`;
   }, markerWidthPx);
   hideOneMarker(el, opts.hideChildId);
 }
@@ -6951,7 +6957,7 @@ function celebrationSparkles(n){
 function celebrationBody(kind, child, now, extra, why){
   if(kind === 'bricks') return bigWallHtml(child, now, now, extra, why);      // (finishing the wall adds the message inside the wall)
   const milestone = kind !== 'star' && now >= CELEBRATION_TRACK_STEPS;
-  const name = `<div class="cel-name">${kind === 'star' ? escapeHtml(displayName(child)) : nameTagHtml(child)}</div>`;      // (the star moment already shows the character above the name)
+  const name = `<div class="cel-name">${kind === 'star' ? escapeHtml(tvName(child)) : nameTagHtml(child)}</div>`;      // (the star moment already shows the character above the name)
   if(kind === 'star'){
     const shown = Math.min(now, CELEBRATION_STAR_SLOTS);
     let slots = '';
@@ -8226,7 +8232,7 @@ async function renderBirthdaysToday(){
   if(!list.length){ el.innerHTML = '<div class="empty">אין ימי הולדת היום</div>'; return; }
   el.style.setProperty('--tvb-cols', Math.min(list.length, 4));
   el.innerHTML = '<div class="tvb-confetti" aria-hidden="true">' + Array.from({ length:26 }, (_, i) => `<i style="left:${(i * 37) % 100}%; animation-delay:${(i % 9) * -0.7}s; background:hsl(${(i * 53) % 360},80%,60%)"></i>`).join('') + '</div>'
-    + list.map(x => `<div class="tvb-card"><div class="tvb-cake">🎂</div>${avatarHtml(x.child)}<div class="tvb-name">${escapeHtml(displayName(x.child))}</div><div class="tvb-age">גיל ${x.b.age}</div><div class="tvb-wish">יום הולדת שמח!</div></div>`).join('');
+    + list.map(x => `<div class="tvb-card"><div class="tvb-cake">🎂</div>${avatarHtml(x.child)}<div class="tvb-name">${escapeHtml(tvName(x.child))}</div><div class="tvb-age">גיל ${x.b.age}</div><div class="tvb-wish">יום הולדת שמח!</div></div>`).join('');
 }
 
 function refreshPortalSlides(){
@@ -13130,7 +13136,7 @@ function summaryStationHtml(p, child){
 }
 function summaryFinalHtml(child, progs){
   const k = characterFor(child.id);
-  return `<div class="sum-final"><div class="sum-center">${k ? `<div class="sum-char" style="border-color:${CHARACTERS[k].ring}">${charImgHtml(k)}</div>` : `<div class="sum-char">${avatarHtml(child)}</div>`}<div class="sum-name">${escapeHtml(displayName(child))}</div></div>
+  return `<div class="sum-final"><div class="sum-center">${k ? `<div class="sum-char" style="border-color:${CHARACTERS[k].ring}">${charImgHtml(k)}</div>` : `<div class="sum-char">${avatarHtml(child)}</div>`}<div class="sum-name">${escapeHtml(tvName(child))}</div></div>
     <div class="sum-stations n${progs.length}">${progs.map(p => summaryStationHtml(p, child)).join('')}</div></div>`;
 }
 function summaryClear(){ summaryTimers.forEach(clearTimeout); summaryTimers = []; }
@@ -13152,7 +13158,7 @@ async function showChildSummary(childId){
   // the dramatic opening: the character flies in with sparkles and a fanfare
   el.innerHTML = `<div class="sum-stage sum-open"><div class="cel-sparkles">${typeof celebrationSparkles === 'function' ? celebrationSparkles(18) : ''}</div>
     <div class="sum-hero">${k ? `<div class="sum-char" style="border-color:${CHARACTERS[k].ring}">${charImgHtml(k)}</div>` : `<div class="sum-char">${avatarHtml(child)}</div>`}</div>
-    <div class="sum-name">${escapeHtml(displayName(child))}</div></div>`;
+    <div class="sum-name">${escapeHtml(tvName(child))}</div></div>`;
   playTones(SOUND_FANFARE);
   let at = SUMMARY_OPEN_MS;
   progs.forEach(p => {
@@ -15329,7 +15335,7 @@ function dutyBoardHtml(b, me){
   if(!dutyHas(b)) return '<div class="empty">אין עדיין לוח תורנויות לשבוע הזה</div>';
   return `<div class="duty-board">${b.duties.filter(d => (d.children || []).length).map(d => `<div class="duty-card${(d.children || []).includes(me) ? ' mine' : ''}">
       <div class="duty-name">${escapeHtml(d.name)}</div>
-      <div class="duty-kids">${d.children.map(id => { const c = dutyKid(id); return c ? `<span class="duty-kid${id === me ? ' me' : ''}">${typeof avatarHtml === 'function' ? avatarHtml(c, 'duty-av') : ''}<span>${escapeHtml(displayName(c))}</span></span>` : ''; }).join('')}</div>
+      <div class="duty-kids">${d.children.map(id => { const c = dutyKid(id); return c ? `<span class="duty-kid${id === me ? ' me' : ''}">${typeof avatarHtml === 'function' ? avatarHtml(c, 'duty-av') : ''}${tvName(c) ? `<span>${escapeHtml(tvName(c))}</span>` : ''}</span>` : ''; }).join('')}</div>
     </div>`).join('')}</div>`;
 }
 // the yellow Ramzor of one child: her duty this week first, then the whole board
