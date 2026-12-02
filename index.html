@@ -4235,6 +4235,10 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .kq-order-choice{ display:flex; flex-direction:column; gap:10px; padding:22px 16px; }
 .kq-order-choice h2{ text-align:center; font-size:17px; margin:0 0 8px; }
 .kq-order-on #kq-revoke-bonus-btn, .kq-order-on #kq-bonus-today{ display:none !important; }
+.confirm-two{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; line-height:1.2; padding-block:12px; }
+.confirm-two .confirm-sub{ font-size:13px; font-weight:500; opacity:.8; }
+.confirm-actions:has(.confirm-two){ flex-direction:column-reverse; align-items:stretch; }
+.confirm-actions:has(.confirm-two) .btn{ width:100%; white-space:nowrap; font-size:17px; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -5127,6 +5131,7 @@ function confirmSheet(opts){
     wrap.querySelector('.confirm-text').textContent = opts.text || '';
     const ok = wrap.querySelector('.confirm-ok'), cancel = wrap.querySelector('.confirm-cancel'), input = wrap.querySelector('.confirm-input');
     ok.textContent = opts.okLabel || 'אישור'; cancel.textContent = opts.cancelLabel || 'חזרה';
+    [[ok, opts.okSub], [cancel, opts.cancelSub]].forEach(([b, sub]) => { if(!sub) return; const t = document.createElement('small'); t.className = 'confirm-sub'; t.textContent = sub; b.classList.add('confirm-two'); b.appendChild(t); });          // (a title and a small line under it)
     if(input){ ok.disabled = true; input.placeholder = `כתבו: ${opts.typeWord}`; input.addEventListener('input', () => { ok.disabled = input.value.trim() !== opts.typeWord; }); }
     const done = v => { wrap.remove(); resolve(v); };
     ok.addEventListener('click', () => done(true));
@@ -15021,7 +15026,7 @@ async function jmPanel(child, fb, containerId){
     logFeedbackEvent(child.id, 'journey', `🚀 ${displayName(child)} התקדם/ה צעד במסע · ${res.stage}:${res.step}${res.milestone ? ' · ' + res.milestone : ''}`);
     if(typeof sendTvCommand === 'function') sendTvCommand('feedback');
     if(res.milestone === 'ship'){
-      const now = await confirmSheet({ title:`${displayName(child)} הגיע/ה לפסגה!`, text:'עכשיו בוחרים חללית.', okLabel:'הילד מול המסך — בוחרים חללית', cancelLabel:'הילד לא מול המסך — נבחר חללית אחר כך' });
+      const now = await confirmSheet({ title:`${displayName(child)} הגיע/ה לפסגה!`, text:'עכשיו בוחרים חללית.', okLabel:'הילד/ה מול המסך', okSub:'בוחרים חללית עכשיו', cancelLabel:'הילד/ה לא מול המסך', cancelSub:'בוחרים אחר כך' });
       if(now) await jmPickShip(child);          // (the screen opens the catalog right after the step it is showing)
     } else toast(`🚀 ${displayName(child)} התקדם/ה צעד במסע${yesterday ? ' (על אתמול)' : ''}`);
   };
