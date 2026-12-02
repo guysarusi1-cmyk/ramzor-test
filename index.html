@@ -1717,6 +1717,12 @@
 .phours-effects{ margin:10px 0; padding:10px 12px; border-radius:12px; border:1px solid var(--line, rgba(127,127,127,.35)); background:var(--surface-2, rgba(127,127,127,.08)); font-size:14px; }
 .phours-effects ul{ margin:6px 0 0; padding-inline-start:18px; }
 .phours-effects li{ margin:3px 0; }
+/* a marked shift and hours that touch a part of it: the question, two answers of one tap (Guy 2.12.2026) */
+.hrs-ask{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.hrs-ask .btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:64px; padding-block:10px; line-height:1.25; white-space:nowrap; }
+.hrs-ask .btn b{ font-size:17px; } .hrs-ask .btn small{ font-size:13px; font-weight:500; opacity:.85; }
+.hrs-ask .btn.on{ border-width:2px; border-color:currentColor; }
+.phours-effects .btn.hrs-change, .portal-shell[data-ptheme] .phours-effects .btn.hrs-change{ min-height:30px; padding:2px 10px; font-size:13px; margin-inline-start:6px; vertical-align:baseline; }
 /* a part of a night (Guy 21.11): marked on the coordinator's board only, an amber line under the name */
 .mcal-name.part-night{ box-shadow:inset 0 -3px 0 #C98A1B; }          /* (not the dashed edge: that one is "waits for שליחת עדכונים") */
 /* the Friday night of a chosen long weekend (Guy 21.11): a plain "no" with its letter, not the dashed look of the package */
@@ -4193,6 +4199,13 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .tw-sheet .tw-prev-img{ display:block; width:100%; height:auto; border-radius:8px; border:1px solid var(--p-line, var(--line)); margin:10px 0; }
 #view-tw .tw-build-acts{ margin:8px 0 4px; }
 #view-tw a.tw-wa-group{ text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }          /* (a button, not a link: Guy 26.11) */
+/* hours of her own beside a marked shift (Guy 2.12.2026): the question (two answers of one tap), her choice by the hours, the tag in the list */
+body.product-shibutz .tw-whole-ask, #view-tw .tw-whole-ask, .tw-sheet .tw-whole-ask{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.tw-sheet .tw-whole-ask .btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:64px; padding-block:10px; line-height:1.25; white-space:nowrap; }
+.tw-sheet .tw-whole-ask .btn b{ font-size:17px; } .tw-sheet .tw-whole-ask .btn small{ font-size:13px; font-weight:500; opacity:.85; }
+.tw-sheet .tw-whole-ask .btn.on{ border-width:2px; border-color:currentColor; }
+#view-tw .tw-whole{ display:block; margin-top:4px; } #view-tw .tw-whole .tw-whole-btn{ min-height:30px; padding:2px 10px; margin-inline-start:6px; }
+.tw-sheet .tw-part-tag{ margin-inline-start:6px; font-size:11px; opacity:.9; }
 /* ---------- the mountain map of the space journey on the kids' screen, and the animals' catalog (Guy 26.11.2026; TEST) ---------- */
 .tv-journey .jm{ position:relative; height:100%; max-height:100%; width:auto; max-width:100%; aspect-ratio:1672 / 941; margin:0 auto; overflow:hidden; border-radius:18px; }          /* (as big as the board allows, the whole mountain: Guy 1.12) */
 .tv-journey .jm-cam{ position:absolute; inset:0; transition:transform .5s cubic-bezier(.4,0,.2,1); will-change:transform; }
@@ -8868,6 +8881,7 @@ function renderInstructorPrefs(body){
     toast(srv.prefStart === 'yes' ? 'כל המשמרות סומנו "כן", לפי ההגדרות שלך. משנים רק את מה שצריך' : 'כל המשמרות סומנו "לא", לפי ההגדרות שלך. משנים רק את מה שצריך');
   if(portalServerOn && me.role === 'instructor' && !locked && !submitted) prefFixedDaysFill(mk, prefs, days);          // (the weekdays she never comes: her settings, Guy 2026-10-30)
   if(portalServerOn && me.role === 'instructor' && !locked && !prefOther() && !portalUi.prefsPast) prefConsentAuto(mk, prefs, submitted);          // ("לא רלוונטי" follows the marks: 14zj)
+  if(portalServerOn && me.role === 'instructor' && !locked && !portalUi.prefsPast) hoursAskNew(mk, me.id, prefs, days, () => renderInstructorPrefs(body));          // (a marked shift and hours that touch a part of it: asked at once, Guy 2.12.2026)
   if(prefWeekOn(me, locked, submitted)) return renderWeekPrefs(body, mk, m, prefs);          // ("שבוע אחרי שבוע": 14zj)
   const dl = m.deadline ? parseIso(m.deadline) : null;
   const fixedOn = date => portalServerOn ? prefs.fixed.find(f => f.day === date) : null;
@@ -8896,7 +8910,7 @@ function renderInstructorPrefs(body){
       ${fx ? `<span class="pday-fixed">${pEsc(FIXED_REASON[fx.reason] || 'היעדרות')}</span>` : ''}
       ${hrs ? `<span class="pday-hrs" title="שעות אחרות"><bdi dir="ltr">${hrs.map(([a, b]) => hoursRangeTxt(a, b)).join(', ')}</bdi></span>` : ''}
       <div class="pday-shifts">${prefShiftsFor(date).map(s => { const key = `${date}|${s.id}`, inLong = !absent && prefInsideLong(prefs, key), lnN = inLong && prefLongNight(prefs, key), lv = absent || lnN ? 'no' : inLong ? prefs.slots[`${prefLongFri(key)}|l`] : prefLevelOf(prefs, key);
-        const cut = portalServerOn && !absent && !inLong && hrsCut[key];          // (a shift she marked, and hours of her own that day that do not cover all of it: Guy 21.11)
+        const cut = portalServerOn && !absent && !inLong && hrsCut[key] && !hrsCut[key].whole && hrsCut[key];          // (a shift she marked, and hours of her own that day that do not cover all of it: Guy 21.11)
         return `<button type="button" class="pshift lv-${lv}${inLong ? ' in-long' : ''}${lnN ? ' long-n' : ''}${cut ? ' ps-cut' : ''}" data-pslot="${key}" aria-label="${pEsc(s.label)}${lnN ? ' (לא, בגלל הסופ&quot;ש הארוך)' : inLong ? ' (בתוך הסופ&quot;ש הארוך)' : ''}${cut ? ` (${pEsc(cut.short)})` : ''}">${inLong && !lnN ? '🕯️' : `<span class="ps-l">${pEsc(s.letter || s.label.charAt(0))}</span><span class="ps-w">${pEsc(s.label)}</span>`}</button>`; }).join('')}</div>
     </div>`;
     if(portalServerOn && dowOf(date) === 6 && days.includes(addDays(date, -1))) cells += longBar(addDays(date, -1));
@@ -8920,7 +8934,7 @@ function renderInstructorPrefs(body){
     <div class="pshift-key" aria-label="שעות המשמרות">${portalLoad().shiftTypes.map(s => `<span><b>${pEsc(s.label)}</b> <bdi dir="ltr">${pEsc(s.start)}–${pEsc(s.end)}</bdi></span>`).join('')}</div>          
     ${oneWeek ? `<div class="pweek-weeknav">${mcalWeekNavHtml(mk, wkIdx)}</div><div class="pweek-tools"><button type="button" class="btn ghost small" id="pw-month-wk">לראות את כל החודש</button></div>` : wholeOfWeeks ? '<div class="pweek-tools"><button type="button" class="btn ghost small" id="pw-month-wk-back">חזרה לשבוע-שבוע</button></div>' : ''}
     <div class="pcal">${DOW_SHORT.map(d => `<div class="pcal-head">${d}</div>`).join('')}${cells}</div>
-    ${hrsLines.length ? `<div class="phours-effects" id="hours-effects"><b>שעות אחרות וגם משמרת באותו יום:</b><ul>${hrsLines.map(x => `<li>${pEsc(x.text)}</li>`).join('')}</ul></div>` : ''}
+    ${hoursEffectsHtml(hrsLines, !locked && !portalUi.prefsPast)}
     ${portalServerOn ? `
     <div class="pgoal">
       <h2 class="psec">כמה משמרות ירגישו לך נכון החודש?</h2>
@@ -9021,16 +9035,20 @@ function renderInstructorPrefs(body){
     m.submitted[me.id] = true; portalSave(); toast(tx('submit_ok')); renderInstructorPrefs(body);
   });
   { const nt = body.querySelector('#prefs-note'); if(nt) nt.addEventListener('input', () => prefNoteSet(mk, me.id, nt.value)); }          // (kept as she writes: Guy 21.11, the note vanished when the screen was drawn again)
+  hoursEffectsWire(body, prefs, () => renderInstructorPrefs(body));
   prefMonthExtras(body, mk, prefs, locked, submitted);
 }
 // an hour range as people read it: 23–7 and not 23–31 (an hour after 24 is the next morning: Guy 21.11)
 const hoursRangeTxt = (a, b) => a + '–' + (b > 24 ? b - 24 : b);
-// what her own hours do to the shifts she marked herself that day (as the engine, model.py: a shift her hours cover whole stays whole,
-// otherwise only the part inside her hours, two hours at least (a night: three), and nothing when they do not reach it).
-// The night counts only hours that pass midnight. -> [{ key, short, text }]
+// what her own hours do to the shifts she marked herself that day (as the engine, model.py): a shift her hours cover whole stays whole.
+// Where "the whole shift" is on (Guy 2.12.2026, scheduling-v101.sql): a marked shift her hours do not reach stays a whole shift (nothing to say),
+// and one they touch only in part is hers to choose: the whole shift, or only the part inside her hours (two hours at least; a night: three).
+// Before that (a project without v101): only the part, and nothing when the hours do not reach the shift.
+// The night counts only hours that pass midnight. -> [{ key, short, text, part?, full?, whole?, title? }]
+const hoursWholeOn = () => portalServerOn && srv.wholeOk === true;
 function hoursEffects(date, prefs){
   const ws = (prefs.hours || {})[date]; if(!ws || !ws.length) return [];
-  const hh = h => (h >= 24 ? String(h - 24) : String(h)).padStart(2, '0') + ':00', out = [];
+  const hh = h => (h >= 24 ? String(h - 24) : String(h)).padStart(2, '0') + ':00', out = [], ask = hoursWholeOn();
   portalLoad().shiftTypes.forEach(s => {
     const key = `${date}|${s.id}`, lv = (prefs.slots || {})[key]; if(lv !== 'yes' && lv !== 'avoid') return;
     if(ws.length === 1 && ws[0][0] === 12 && ws[0][1] === 20 && s.id !== 'n') return;          // (the middle shift: its own line in the window)
@@ -9040,10 +9058,61 @@ function hoursEffects(date, prefs){
     if(mine.some(([a, b]) => a <= a0 && b >= b0)) return;          // (covered whole)
     const part = mine.map(([a, b]) => [Math.max(a, a0), Math.min(b, b0)]).filter(([a, b]) => b - a >= (night ? 3 : 2)).sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0];
     const day = `${DOW_NAMES[dowOf(date)]} ${parseIso(date).getDate()}/${parseIso(date).getMonth() + 1}`, word = s.label;
-    out.push(part ? { key, short:`רק ${hh(part[0])}–${hh(part[1])}`, text:`${day}: ב${word} ישבצו אותך רק ${hh(part[0])}–${hh(part[1])}, לפי השעות שכתבת.` }
-      : { key, short:'השעות שכתבת לא מגיעות למשמרת', text:`${day}: ב${word} לא ישבצו אותך, כי השעות שכתבת לא מגיעות למשמרת הזו.` });
+    if(!part){ if(!ask) out.push({ key, short:'השעות שכתבת לא מגיעות למשמרת', text:`${day}: ב${word} לא ישבצו אותך, כי השעות שכתבת לא מגיעות למשמרת הזו.` }); return; }
+    const rng = `\u2066${hh(part[0])}–${hh(part[1])}\u2069`;          // (the hours read left to right inside the Hebrew line: 09:00–13:00, never turned round)
+    const more = ask ? { part, full:[a0, b0], title:`ביום ${day} סימנת גם ${word}` } : {};
+    out.push(Object.assign(ask && (prefs.whole || {})[key] ? { key, whole:true, short:'כל המשמרת', text:`${day}: ב${word} אפשר לשבץ אותך בכל המשמרת.` }
+      : { key, short:`רק ${rng}`, text:`${day}: ב${word} ישבצו אותך רק ${rng}, לפי השעות שכתבת.` }, more));
   });
   return out;
+}
+// the question (one tap): the whole shift, or only the hours she wrote. -> true / false, null when the window was closed without an answer
+function hoursAskWhole(x, cur){          // (cur: her answer so far, lit when she comes to change it; a new question lights nothing)
+  return new Promise(resolve => {
+    let done = false; const end = v => { if(done) return; done = true; sh.close(); resolve(v); };
+    const hh = h => (h >= 24 ? String(h - 24) : String(h)).padStart(2, '0') + ':00', [a, b] = x.part, [a0, b0] = x.full;
+    const sub = a > a0 && b < b0 ? `לא לפני ${hh(a)} ולא אחרי ${hh(b)}` : a > a0 ? `לא לשבץ אותי לפני ${hh(a)}` : `לא לשבץ אותי אחרי ${hh(b)}`;
+    const sh = portalSheet(`<h2>${pEsc(x.title)}</h2><div class="pnote">השעות שכתבת הן רק חלק מהמשמרת.</div>
+      <div class="hrs-ask"><button type="button" class="btn ghost${cur === true ? ' on' : ''}" data-hw="1"><b>כל המשמרת</b><small>אפשר לשבץ אותי <bdi dir="ltr">${hh(a0)}–${hh(b0)}</bdi></small></button>
+      <button type="button" class="btn ghost${cur === false ? ' on' : ''}" data-hw="0"><b>רק <bdi dir="ltr">${hh(a)}–${hh(b)}</bdi></b><small>${sub}</small></button></div>`);
+    sh.classList.add('hrs-ask-sheet');
+    sh.querySelectorAll('[data-hw]').forEach(btn => btn.addEventListener('click', () => end(btn.dataset.hw === '1')));
+    sh.addEventListener('click', e => { if(e.target === sh) end(null); });
+  });
+}
+// after every change of the marks or the hours: a NEW "marked shift + hours that touch a part of it" is asked about at once, each one once
+// (what was already there when the screen opened is not asked about: its line has "שינוי"). An answer whose shift or hours are gone goes too.
+const HRS_SEEN = {};
+function hoursAskNew(mk, id, prefs, days, redraw){
+  if(!hoursWholeOn()) return;
+  prefs.whole = prefs.whole || {};
+  const tag = mk + '|' + id, first = !HRS_SEEN[tag], seen = HRS_SEEN[tag] = HRS_SEEN[tag] || {}, now = {}, ask = [];
+  days.forEach(date => { if(prefs.absent.includes(date) || (prefs.fixed || []).some(f => f.day === date)) return; hoursEffects(date, prefs).forEach(x => { if(x.part) now[x.key] = x; }); });
+  let changed = false;
+  Object.keys(prefs.whole).forEach(k => { if(k.slice(0, 7) === mk && !now[k]){ delete prefs.whole[k]; changed = true; } });
+  Object.keys(seen).forEach(k => { if(!now[k]) delete seen[k]; });
+  Object.keys(now).forEach(k => {
+    const sig = JSON.stringify(prefs.hours[k.split('|')[0]]); if(seen[k] === sig) return;
+    if(!first){ if(seen[k] && prefs.whole[k]){ delete prefs.whole[k]; changed = true; now[k].whole = false; } ask.push(now[k]); }          // (other hours than the ones she answered about: asked again)
+    seen[k] = sig;
+  });
+  if(changed) portalSave();
+  if(!ask.length) return;
+  (async () => {
+    let any = false;
+    for(const x of ask){ const v = await hoursAskWhole(x); if(v){ prefs.whole[x.key] = true; any = true; } }
+    if(any){ portalSave(); redraw(); }
+  })();
+}
+// the lines under the calendar ("what will happen"), and "שינוי" on a line that is hers to choose
+const hoursEffectsHtml = (lines, canAsk) => lines.length ? `<div class="phours-effects" id="hours-effects"><b>שעות אחרות וגם משמרת באותו יום:</b><ul>${lines.map(x => `<li>${pEsc(x.text)}${canAsk && x.part ? ` <button type="button" class="btn ghost small hrs-change" data-hrs-ask="${x.key}">שינוי</button>` : ''}</li>`).join('')}</ul></div>` : '';
+function hoursEffectsWire(body, prefs, redraw){
+  body.querySelectorAll('[data-hrs-ask]').forEach(b => b.addEventListener('click', async () => {
+    const key = b.dataset.hrsAsk, x = hoursEffects(key.split('|')[0], prefs).find(e => e.key === key); if(!x || !x.part) return;
+    const v = await hoursAskWhole(x, !!x.whole); if(v === null) return;
+    prefs.whole = prefs.whole || {}; if(v) prefs.whole[key] = true; else delete prefs.whole[key];
+    portalSave(); redraw();
+  }));
 }
 // the note in "יש משהו שחשוב לך שנדע?" as she writes it, until it is handed in (Guy 21.11: it vanished when she tapped elsewhere and the
 // screen was drawn again). In memory and on this device; null = no draft (the saved note is shown)
@@ -9057,7 +9126,7 @@ function openHoursSheet(date, prefs, done){
   // ("עד" goes on after midnight until 08:00 the next morning, for a part of a night such as 23:00 to 07:00: Guy 21.11)
   const opts = (from, to, sel) => { let o = '<option value="">—</option>'; for(let h = from; h <= to; h++) o += `<option value="${h}"${sel === h ? ' selected' : ''}>${h === 24 ? '24:00' : String(h % 24).padStart(2, '0') + ':00' + (h > 24 ? ' (למחרת)' : '')}</option>`; return o; };
   const row = i => `<div class="phours-row"><select data-hfrom="${i}" aria-label="משעה">${opts(6, 23, cur[i] && cur[i][0])}</select><span>עד</span><select data-hto="${i}" aria-label="עד שעה">${opts(7, 32, cur[i] && cur[i][1])}</select></div>`;
-  const sh = portalSheet(`<h2>שעות אחרות ב${dayLabel(date)}</h2><button type="button" class="btn ghost hours-mid" id="hours-mid"><span>משמרת אמצע</span> <bdi dir="ltr">12:00–20:00</bdi></button><div class="pnote">אפשר לציין עד שני טווחים שבהם אתם זמינים.</div><div class="pnote">אם סימנת גם משמרת ביום הזה, ישבצו אותך בה רק בשעות שכתבת.</div>${row(0)}${row(1)}<div id="hours-err" class="pwarn" aria-live="polite"></div>
+  const sh = portalSheet(`<h2>שעות אחרות ב${dayLabel(date)}</h2><button type="button" class="btn ghost hours-mid" id="hours-mid"><span>משמרת אמצע</span> <bdi dir="ltr">12:00–20:00</bdi></button><div class="pnote">אפשר לציין עד שני טווחים שבהם אתם זמינים.</div>${hoursWholeOn() ? '' : '<div class="pnote">אם סימנת גם משמרת ביום הזה, ישבצו אותך בה רק בשעות שכתבת.</div>'}${row(0)}${row(1)}<div id="hours-err" class="pwarn" aria-live="polite"></div>
     <div class="confirm-actions"><button type="button" class="btn ghost" id="hours-clear">מחיקה</button><button type="button" class="btn" id="hours-save">שמירה</button></div>`);
   sh.querySelector('#hours-clear').addEventListener('click', () => { delete prefs.hours[date]; portalSave(); sh.close(); done(); });
   sh.querySelector('#hours-mid').addEventListener('click', () => { prefs.hours[date] = [[12, 20]]; portalSave(); sh.close(); done(); });          // (the middle shift, one tap: Guy 2026-10-28)
@@ -9514,7 +9583,8 @@ async function srvLoad(){
   const today = monthKeyOf(israelNow().date), months = [-1, 0, 1, 2].map(n => addMonths(today, n));
   const from = firstOf(months[0]), to = daysOfMonth(months[3]).slice(-1)[0];
   const [slots, abs, subs, sched, notices, hrs, cons] = await Promise.all([
-    srvAll(() => sbPersonal.from('prefs_slot').select('staff_id,day,shift,level').gte('day', from).lte('day', to)),
+    srvAll(() => sbPersonal.from('prefs_slot').select('staff_id,day,shift,level,whole').gte('day', from).lte('day', to)).then(r => { srv.wholeOk = true; return r; })          // ("the whole shift" beside hours of her own: scheduling-v101.sql; a project without it works as before)
+      .catch(e => { if(!/whole|column|schema cache/i.test((e && e.message) || '')) throw e; srv.wholeOk = false; return srvAll(() => sbPersonal.from('prefs_slot').select('staff_id,day,shift,level').gte('day', from).lte('day', to)); }),
     srvAll(() => sbPersonal.from('prefs_absence').select('staff_id,day,reason,note').gte('day', from).lte('day', to)),
     srvAll(() => sbPersonal.from('prefs_submission').select('staff_id,month,note').gte('month', from).lte('month', to)),
     srvAll(() => sbPersonal.from('schedule').select('month,status').gte('month', from).lte('month', to)),
@@ -9540,7 +9610,7 @@ async function srvLoad(){
   const monthOf = d => monthKeyOf(d);
   slots.forEach(r => {
     const m = st.months[monthOf(r.day)], id = SRV_PREF_UI[r.shift]; if(!m || !id) return;
-    srvPrefsOf(m, r.staff_id).slots[`${r.day}|${id}`] = r.level === 'can' ? 'avoid' : r.level;       // the screen's "avoid" = the database's "can" (יכול); a shift with no row is neutral (the person did not say)
+    const pr = srvPrefsOf(m, r.staff_id); pr.slots[`${r.day}|${id}`] = r.level === 'can' ? 'avoid' : r.level; if(r.whole) pr.whole[`${r.day}|${id}`] = true;       // the screen's "avoid" = the database's "can" (יכול); a shift with no row is neutral (the person did not say)
   });
   abs.forEach(r => { const m = st.months[monthOf(r.day)]; if(!m) return; const pr = srvPrefsOf(m, r.staff_id); if(r.reason === 'self') pr.absent.push(r.day); else pr.fixed.push({ day:r.day, reason:r.reason, note:r.note }); });      // (a vacation, sick leave... that the coordinator entered cannot be changed here)
   hrs.forEach(r => { const m = st.months[monthOf(r.day)]; if(!m) return; const pr = srvPrefsOf(m, r.staff_id); const a = parseInt(r.from_time, 10), b0 = String(r.to_time).startsWith('23:59') ? 24 : (parseInt(r.to_time, 10) || 24); (pr.hours[r.day] = pr.hours[r.day] || []).push([a, b0 <= a ? b0 + 24 : b0]); });          // (an end before the start is the next morning: a part of a night, Guy 21.11; 23:59 is 24:00)
@@ -9630,12 +9700,12 @@ function srvAddRow(st, r){
   });
   if(r.shift !== 'L'){ const key = keys[0].join('|'); st.assignmentIds[r.id] = { key, staff:r.staff_id }; st.assignmentIds[`${key}|${r.staff_id}`] = r.id; }       // (both ways: id -> shift, and shift + person -> id)
 }
-const srvPrefsOf = (m, id) => (m.prefs[id] = m.prefs[id] || { slots:{}, absent:[] }, Object.assign(m.prefs[id], { fixed:m.prefs[id].fixed || [], hours:m.prefs[id].hours || {}, pick:m.prefs[id].pick || [], consent:m.prefs[id].consent || { extend:null, pull:null } }));
+const srvPrefsOf = (m, id) => (m.prefs[id] = m.prefs[id] || { slots:{}, absent:[] }, Object.assign(m.prefs[id], { fixed:m.prefs[id].fixed || [], hours:m.prefs[id].hours || {}, whole:m.prefs[id].whole || {}, pick:m.prefs[id].pick || [], consent:m.prefs[id].consent || { extend:null, pull:null } }));
 // whose preferences the screen writes: the person's own, or (the admin, "מילוי העדפות עבור") the one the admin fills them for (scheduling-v33.sql)
 const srvEditingFor = () => !!(portalUi.viewAs && portalUi.editPrefs);
 const srvWho = () => srvEditingFor() ? portalUi.viewAs : srv.me;
 function srvResnap(){ srv.saved = {}; Object.keys(portalLoad().months || {}).forEach(mk => { srv.saved[mk] = srvSnapshot(mk); }); }          // (after switching whose preferences are on the screen)
-const srvSnapshot = mk => { const p = srvPrefsOf(portalMonth(mk), srvWho()); return JSON.stringify({ s:Object.keys(p.slots).sort().map(k => k + '=' + p.slots[k]), a:p.absent.slice().sort(), h:Object.keys(p.hours).sort().map(k => k + '=' + JSON.stringify(p.hours[k])), k:p.pick.slice().sort(), c:p.consent.extend !== null && p.consent.pull !== null ? p.consent : null }); };
+const srvSnapshot = mk => { const p = srvPrefsOf(portalMonth(mk), srvWho()); return JSON.stringify({ s:Object.keys(p.slots).sort().map(k => k + '=' + p.slots[k]), a:p.absent.slice().sort(), h:Object.keys(p.hours).sort().map(k => k + '=' + JSON.stringify(p.hours[k])), k:p.pick.slice().sort(), w:Object.keys(p.whole || {}).filter(k => p.whole[k] && p.slots[k]).sort(), c:p.consent.extend !== null && p.consent.pull !== null ? p.consent : null }); };
 
 // ---- writing the person's own preferences (the database accepts only their own rows, only while the month is open)
 async function srvSyncPrefs(mk){
@@ -9644,7 +9714,7 @@ async function srvSyncPrefs(mk){
   if(r.error) throw r.error;
   r = await sbPersonal.from('prefs_absence').delete().eq('staff_id', srvWho()).eq('reason', 'self').gte('day', first).lte('day', last);
   if(r.error) throw r.error;
-  const slotRows = Object.keys(p.slots).map(k => { const [d, s] = k.split('|'); return { staff_id:srvWho(), day:d, shift:SRV_SHIFT_DB[s], level:p.slots[k] === 'avoid' ? 'can' : p.slots[k] }; });
+  const slotRows = Object.keys(p.slots).map(k => { const [d, s] = k.split('|'); return Object.assign({ staff_id:srvWho(), day:d, shift:SRV_SHIFT_DB[s], level:p.slots[k] === 'avoid' ? 'can' : p.slots[k] }, srv.wholeOk ? { whole:!!(p.whole && p.whole[k]) } : {}); });
   if(slotRows.length){ r = await sbPersonal.from('prefs_slot').insert(slotRows); if(r.error) throw r.error; }
   if(p.absent.length){ r = await sbPersonal.from('prefs_absence').insert(p.absent.map(d => ({ staff_id:srvWho(), day:d, reason:'self' }))); if(r.error) throw r.error; }
   r = await sbPersonal.from('prefs_hours').delete().eq('staff_id', srvWho()).gte('day', first).lte('day', last);
@@ -11326,6 +11396,11 @@ function srvDragScrollWire(){
 }
 
 // ---------------------------------------------------------------- the panel at the side of the schedule: the instructors, and (after a tap on a name) her requests for the month that is shown
+// beside her hours of a day: what she chose for a shift she also marked that day and the hours touch only in part ("צהריים: כל המשמרת" / "צהריים: רק 14:00–18:00")
+function srvHoursChoice(pr, d){
+  if(typeof hoursWholeOn !== 'function' || !hoursWholeOn()) return '';
+  const xs = hoursEffects(d, pr).filter(x => x.part); return xs.length ? ` (${xs.map(x => `${({ m:'בוקר', e:'צהריים', n:'לילה' })[x.key.split('|')[1]] || ''}: ${x.short}`).join(', ')})` : '';
+}
 function srvPersonRequestsHtml(p, mk){
   const st = portalLoad(), m = portalMonth(mk), pr = (m.prefs[p.id] || { slots:{}, absent:[], hours:{}, fixed:[], pick:[], consent:{ extend:null, pull:null } });
   const shiftWord = id => ({ m:'בוקר', e:'צהריים', n:'לילה', l:'סופ"ש ארוך' })[id] || id;
@@ -11351,7 +11426,7 @@ function srvPersonRequestsHtml(p, mk){
     <details class="cs-req cs-opened"><summary><b>פתח/ה ${openedAll} משמרות</b> <small>(כן ויכול)</small></summary><span>בוקר ${opened.M} · צהריים ${opened.A} · לילה ${opened.N} · סופ"ש ${opened.W} · סופ"ש ארוך ${opened.L}</span></details>
     ${line('yes', 'כן', by.yes)}${line('can', 'יכול', by.avoid)}${line('no', 'לא', by.no)}
     ${fixed.length ? `<div class="cs-req"><b>היעדרות</b><span>${[...new Set(fixed.map(f => FIXED_REASON[f.reason] || 'היעדרות'))].join(', ') + ': ' + dayRanges(fixed.map(f => f.day))}</span></div>` : ''}
-    ${Object.keys(pr.hours || {}).length ? `<div class="cs-req"><b>שעות אחרות</b><span>${Object.keys(pr.hours).sort().map(d => `${shortDate(d)} ${pr.hours[d].map(([a, b]) => hoursRangeTxt(a, b)).join(', ')}`).join(' · ')}</span></div>` : ''}
+    ${Object.keys(pr.hours || {}).length ? `<div class="cs-req"><b>שעות אחרות</b><span>${Object.keys(pr.hours).sort().map(d => `${shortDate(d)} ${pr.hours[d].map(([a, b]) => hoursRangeTxt(a, b)).join(', ')}${srvHoursChoice(pr, d)}`).join(' · ')}</span></div>` : ''}
     ${longs.length ? `<div class="cs-req cs-long"><b>סופ"ש ארוך</b><div class="cs-req-days">${longs.map(([d, lv]) => `<div class="cs-req-day"><span class="cs-req-date">${pEsc(dayLabel(d))}</span><span class="mcal-name wish-${lv === 'avoid' ? 'can' : lv}">${lv === 'yes' ? 'כן' : lv === 'avoid' ? 'יכול' : 'לא'}</span></div>`).join('')}</div></div>` : ''}
     ${(pr.pick || []).length ? `<div class="cs-req cs-long"><b>רק אחד מסופי השבוע</b><span>${pr.pick.slice().sort().map(f => pEsc(dayLabel(f))).join(' · ')}</span></div>` : ''}
     <div class="cs-req"><b>הארכה עד 16:00</b><span>${cons.extend === true ? 'מסכים/ה' : cons.extend === 'ask' ? '<b class="cs-ask">תבדקו איתי</b>' : cons.extend === 'na' ? 'לא רלוונטי' : cons.extend === false ? 'לא' : 'לא ענה/תה'}</span></div>
@@ -11385,9 +11460,11 @@ let srvDragWho = null, srvDragRow = null, srvRenderAfterDrag = null;          //
 // and afternoon, and wherever she is dropped there she is placed 12–20: one row of the afternoon, shown in the morning too (overlapExtras)
 // her own hours that day ("שעות אחרות", all of them: Guy 2026-10-28), for a morning or an afternoon: where she would be placed and the tag with
 // her hours, or null. 12–20 is the middle shift (one afternoon row 12–20); other hours: her hours inside the shift (two hours at least)
-function srvHoursPlace(staffId, key){
+// A shift she marked herself and chose "the whole shift" for (Guy 2.12.2026): placed as any mark, so null here; `info` = her hours all the same (for the tag only)
+function srvHoursPlace(staffId, key, info){
   const { date, shiftId } = splitKey(key); if(!['m', 'e', 'n'].includes(shiftId)) return null;
   const pr = (portalMonth(monthKeyOf(date)).prefs || {})[staffId], ws = pr && (pr.hours || {})[date]; if(!ws || !ws.length) return null;
+  if(!info && typeof hoursWholeOn === 'function' && hoursWholeOn() && (pr.whole || {})[key] && ['yes', 'avoid'].includes((pr.slots || {})[key])) return null;
   const tag = ws.map(([a, b]) => hoursRangeTxt(a, b)).join(', '), hh = h => String(h % 24).padStart(2, '0') + ':00';
   if(shiftId === 'n'){          // a part of a night (Guy 21.11): only hours that pass midnight; covered whole = the night as it is
     const nw = ws.filter(([a, b]) => b > 24); if(!nw.length || nw.some(([a, b]) => a <= 22 && b >= 32)) return null;
@@ -11399,7 +11476,8 @@ function srvHoursPlace(staffId, key){
   return w ? { from:hh(w[0]), to:hh(w[1]), code:shiftId === 'm' ? 'M' : 'A', mid:false, tag } : null;
 }
 const srvMidKey = (staffId, key) => { const h = srvHoursPlace(staffId, key); return !!(h && h.mid); };
-const srvHoursTag = (staffId, key) => { const h = srvHoursPlace(staffId, key); return h ? `<small class="mid-tag"><bdi dir="ltr">${h.tag}</bdi></small>` : ''; };
+const srvHoursTag = (staffId, key) => { const h = srvHoursPlace(staffId, key); if(h) return `<small class="mid-tag"><bdi dir="ltr">${h.tag}</bdi></small>`;
+  const w = srvHoursPlace(staffId, key, true); return w ? `<small class="mid-tag mid-tag-also" title="כל המשמרת, וגם השעות האלה">גם <bdi dir="ltr">${w.tag}</bdi></small>` : ''; };          // ("the whole shift": her hours are one more option)
 // what this instructor wrote for this shift (key = 'date|m/e/n'): yes / can / no (also when she is away that day) / none
 function srvWishFor(staffId, key){
   const date = splitKey(key).date, pr = (portalMonth(monthKeyOf(date)).prefs || {})[staffId] || { slots:{}, absent:[], fixed:[] };
@@ -12089,7 +12167,9 @@ function srvFeedbackFor(p, mk, input){
   (prefs.absent || []).filter(d => days.includes(d)).forEach(d => { if(mine.some(r => r.day === d)) unmet.push(L(`${dayLabel(d)}: ביקשת להיעדר`, `${DL(d)}: طلبت أن تغيب/ي`)); else honored.push(DL(d)); });
   Object.keys(prefs.hours || {}).filter(d => days.includes(d)).forEach(d => {
     const rs = mine.filter(r => r.day === d), win = prefs.hours[d];
-    const ok = rs.every(r => r.from && r.to && win.some(([a, b]) => parseInt(r.from, 10) >= a && (parseInt(r.to, 10) || 24) <= b));
+    // (a shift she marked herself and is not limited to a part of: her own mark, not a miss of her hours — Guy 2.12.2026)
+    const own = r => { const k = `${d}|${fbRowShiftId(r)}`; return typeof hoursWholeOn === 'function' && hoursWholeOn() && ['yes', 'avoid'].includes((prefs.slots || {})[k]) && !hoursEffects(d, prefs).some(x => x.key === k && !x.whole); };
+    const ok = rs.every(r => (r.from && r.to && win.some(([a, b]) => parseInt(r.from, 10) >= a && (parseInt(r.to, 10) || 24) <= b)) || own(r));
     if(ok) honored.push(DL(d)); else unmet.push(L(`${dayLabel(d)}: ציינת שעות אחרות, ולא הצלחנו להתאים אליהן את המשמרת`, `${DL(d)}: حدّدت ساعات أخرى، ولم ننجح في ملاءمة المناوبة لها`));
   });
   const c = fbCounts(mine, mk), min = fbMinimum(profile, mk, ar);
@@ -13827,6 +13907,10 @@ const AR_RX = [
   [/^(\d+) נשארו$/, (m, n) => `بقي ${n}`],          // (the badge of "משימות משתנות")
   [/^(\d\d:00) \(למחרת\)$/, (m, h) => `${h} (اليوم التالي)`],          // (an hour after midnight in the "עד" list: Guy 21.11)
   [/^(\S+) (\d+\/\d+): ב(.+?) ישבצו אותך רק (\S+), לפי השעות שכתבת\.$/, (m, d, dt, w, h) => `${arWords(d)} ${dt}: في مناوبة ${arWords(w)} ستُعيَّنون فقط ${h}، حسب الساعات التي كتبتموها.`],
+  [/^(\S+) (\d+\/\d+): ב(.+?) אפשר לשבץ אותך בכל המשמרת\.$/, (m, d, dt, w) => `${arWords(d)} ${dt}: يمكن تعيينكم في كامل مناوبة ${arWords(w)}.`],          // (a marked shift and hours that touch a part of it: Guy 2.12)
+  [/^ביום (\S+) (\d+\/\d+) סימנת גם (.+)$/, (m, d, dt, w) => `في يوم ${arWords(d)} ${dt} اخترتم أيضًا ${arWords(w)}`],
+  [/^לא לשבץ אותי אחרי (\S+)$/, (m, h) => `لا تعيّنوني بعد ${h}`], [/^לא לשבץ אותי לפני (\S+)$/, (m, h) => `لا تعيّنوني قبل ${h}`],
+  [/^לא לפני (\S+) ולא אחרי (\S+)$/, (m, a, b) => `ليس قبل ${a} وليس بعد ${b}`],
   [/^(\S+) (\d+\/\d+): ב(.+?) לא ישבצו אותך, כי השעות שכתבת לא מגיעות למשמרת הזו\.$/, (m, d, dt, w) => `${arWords(d)} ${dt}: لن تُعيَّنوا في مناوبة ${arWords(w)}، لأن الساعات التي كتبتموها لا تصل إلى هذه المناوبة.`],
   [/^שבוע (\d+\/\d+(?:–\d+\/\d+)?)$/, (m, g) => `أسبوع ${g}`],
   [/^חסר (\d+)$/, (m, n) => `ينقص ${n}`],
@@ -13915,6 +13999,7 @@ Object.assign(AR, {
   'אפשר גם אחרי חצות, עד 08:00 בבוקר שלמחרת':'يمكن أيضًا بعد منتصف الليل، حتى الساعة 08:00 صباح اليوم التالي',
   'אפשר לסיים עד 08:00 בבוקר שלמחרת':'يمكن الإنهاء حتى الساعة 08:00 صباح اليوم التالي',
   'שעות אחרות וגם משמרת באותו יום':'ساعات أخرى ومناوبة في نفس اليوم',
+  'השעות שכתבת הן רק חלק מהמשמרת':'الساعات التي كتبتموها هي جزء من المناوبة فقط', 'כל המשמרת':'كل المناوبة', 'אפשר לשבץ אותי':'يمكن تعييني', 'רק':'فقط', 'שינוי':'تغيير',
   // the cards of the first screen: "משימות משתנות" (14zr) and the two-week schedule (14zq) — the checks of 21.11
   'משימות משתנות':'مهام متغيرة', "צ'ק ליסט, מוניות וכו'":'قائمة مهام، سيارات أجرة وغيرها',
   'סידור דו-שבועי':'جدول لأسبوعين', 'הגשת אופציות, בניית הסידור והסידור שפורסם':'تقديم الخيارات، بناء الجدول والجدول المنشور'
@@ -17821,7 +17906,7 @@ function renderWeekPrefs(body, mk, m, prefs){
   }).join('');
   // a shift she marked and hours of her own the same day: what will happen, said plainly (Guy 21.11; as the month, 14f)
   const hrsLines = typeof hoursEffects === 'function' ? wk.filter(d => inMonth.has(d) && !fixedOn(d) && !prefs.absent.includes(d)).flatMap(d => hoursEffects(d, prefs)) : [];
-  const hrsBox = hrsLines.length ? `<div class="phours-effects" id="hours-effects"><b>שעות אחרות וגם משמרת באותו יום:</b><ul>${hrsLines.map(x => `<li>${pEsc(x.text)}</li>`).join('')}</ul></div>` : '';
+  const hrsBox = typeof hoursEffectsHtml === 'function' ? hoursEffectsHtml(hrsLines, true) : '';
   const last = pos === weeks.length - 1, blocked = plain && dots > 0;
   const range = `${parseIso(wk[0]).getDate()}/${parseIso(wk[0]).getMonth() + 1}–${parseIso(wk[6]).getDate()}/${parseIso(wk[6]).getMonth() + 1}`;
   body.innerHTML = `${head}<div class="pweek${plain ? ' plain' : ''}"><h2 class="pweek-title">שבוע ${pos + 1} מתוך ${weeks.length} <small><bdi dir="ltr">${range}</bdi></small></h2>
@@ -17835,6 +17920,7 @@ function renderWeekPrefs(body, mk, m, prefs){
     <div class="${plain ? 'plevelbar pweek-navbar' : 'pweek-nav'}"><button type="button" class="btn ghost" id="pw-prev">→ הקודם</button>${plain ? '<button type="button" class="btn ghost" id="pplain-hours">שעות אחרות</button>' : ''}<button type="button" class="btn" id="pw-next"${blocked ? ' disabled' : ''}>${last ? 'לסיום ←' : 'השבוע הבא ←'}</button></div>
     ${plain ? '' : '<button type="button" class="btn ghost small pweek-month" id="pw-month">לראות את כל החודש</button>'}</div>`;
   const redraw = () => renderInstructorPrefs(body);
+  if(typeof hoursEffectsWire === 'function') hoursEffectsWire(body, prefs, redraw);
   if(plain) prefWirePlain(body, prefs, redraw);
   else {
     if(!portalUi.level || portalUi.level === 'hours') portalUi.level = 'yes';
@@ -19568,7 +19654,7 @@ async function twLoadBase(){
   TW.people = pe.data || []; TW.periods = pr.data || []; TW.fixed = fx.error ? [] : (fx.data || []); TW.settings = se.error ? [] : (se.data || []);
   // the holidays (scheduling-v83.sql) and each person's own settings (scheduling-v86.sql); a database before them: none, and all works as before
   const [ho, pf] = await Promise.all([sbPersonal.from('tw_holiday').select('day,kind').gte('day', addDays(twToday(), -60)).lte('day', addDays(twToday(), 400)),
-    sbPersonal.from('tw_pref').select('*')]);
+    sbPersonal.from('tw_pref').select('*'), sbPersonal.from('tw_option').select('whole').limit(1)]).then(r => { TW.wholeOk = !r[2].error; return r; });          // (TW.wholeOk: hours of her own beside a marked shift, scheduling-v102.sql; a database before it works as before)
   TW.holidays = {}; if(!ho.error) (ho.data || []).forEach(h => { TW.holidays[h.day] = h.kind; });
   TW.prefs = pf.error ? [] : (pf.data || []); TW.prefsOn = !pf.error;
   // phones (scheduling-v86.sql): the database gives them only to the admin and whoever builds a schedule now, and to each person her own
@@ -19693,7 +19779,88 @@ function twOtherHours(o){
 // a day with an opened shift and also other hours counts ONCE: she is placed by the shift, the coordinator sees the hours (Guy 27.11, option 1)
 const twOpenedOn = (pid, day) => TW.options.some(o => o.person === pid && o.day === day && !twIsFixed(pid, day, o.shift) && twSlots(day).some(s => s.shift === o.shift));
 const twOtherCounts = o => twOtherHours(o) >= TW_OTHER_MIN && !twOpenedOn(o.person, o.day);
-const twOtherNote = o => twOtherHours(o) < TW_OTHER_MIN ? ` <small>(פחות מ-${TW_OTHER_MIN} שעות, לא נספר)</small>` : twOpenedOn(o.person, o.day) ? ' <small>(סימנת גם משמרת ביום הזה: נספר פעם אחת. ישבצו אותך במשמרת, והרכזת תראה את השעות.)</small>' : '';
+// ---- hours of her own beside the shifts of that day, as the first site (Guy 2.12.2026; scheduling-v102.sql -> TW.wholeOk):
+//   a shift she marked that her hours do not reach stays a whole shift; one they touch only in part is hers to choose (tw_option.whole:
+//   true = the whole shift, false = only the part; no answer = the whole shift, as it worked here until now). In the build her hours
+//   themselves are used only for a place that stayed empty (twSolve: parts; Guy: "רק כשהמקום ריק").
+// twPartOf -> null (no hours of her own that day, or they reach less than two hours of the shift; a night: three), { all:true } (they
+//   cover it), or the part of the shift inside her hours { from, to, min, cutStart, cutEnd, full:[from, to] }
+const TW_PART_MIN = { M:120, A:120, N:180 };
+const twHmOf = m => { const t = ((m % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+function twPartOf(pid, day, shift, others){
+  const o = others ? others.find(x => x.person === pid && x.day === day) : twOtherOf(pid, day); if(!o || !TW_PART_MIN[shift]) return null;
+  const [s, e] = twSpan(day, shift), os = twMin(day, twHm(o.from_time)); let oe = twMin(day, twHm(o.to_time)); if(oe <= os) oe += 1440;
+  const a = Math.max(s, os), b = Math.min(e, oe); if(b - a < TW_PART_MIN[shift]) return null;
+  if(a <= s && b >= e) return { all:true, min:e - s };
+  return { from:twHmOf(a), to:twHmOf(b), min:b - a, cutStart:a > s, cutEnd:b < e, full:[twHmOf(s), twHmOf(e)] };
+}
+const twWholeOf = (pid, day, shift) => { const o = TW.options.find(x => x.person === pid && x.day === day && x.shift === shift); return o && o.whole === false ? 'part' : 'whole'; };
+// the shifts of that day she marked and her hours touch only in part -> [{ shift, pt }]
+const twCombosOf = (pid, day) => !TW.wholeOk ? [] : twSlots(day).filter(s => !twIsFixed(pid, day, s.shift) && TW.options.some(o => o.person === pid && o.day === day && o.shift === s.shift))
+  .map(s => ({ shift:s.shift, pt:twPartOf(pid, day, s.shift) })).filter(x => x.pt && !x.pt.all);
+// where her own hours decide the placement in this shift (she did not mark it, or chose "only the hours") -> the part, or null
+function twPlacePart(pid, day, shift){
+  if(!TW.wholeOk) return null;
+  const pt = twPartOf(pid, day, shift); if(!pt || pt.all) return null;
+  const o = TW.options.find(x => x.person === pid && x.day === day && x.shift === shift);
+  return !o || o.whole === false ? pt : null;
+}
+const twPartTag = (pid, day, shift) => { const pt = twPlacePart(pid, day, shift); return pt ? `<small class="tw-nb tw-part-tag">${twL(pt.from + '–' + pt.to)}</small>` : ''; };
+const twHalf = (hm, up) => { const [h, m] = String(hm).split(':').map(Number), t = h * 60 + m; return twHmOf(up ? Math.ceil(t / 30) * 30 : Math.floor(t / 30) * 30); };          // (the hours lists of the windows go by half hours)
+function twOtherNote(o, can){
+  const few = twOtherHours(o) < TW_OTHER_MIN, opened = twOpenedOn(o.person, o.day);
+  let h = few && !(opened && TW.wholeOk) ? ` <small>(פחות מ-${TW_OTHER_MIN} שעות, לא נספר)</small>` : !opened || few ? '' : TW.wholeOk ? ' <small>(נספר פעם אחת)</small>' : ' <small>(סימנת גם משמרת ביום הזה: נספר פעם אחת. ישבצו אותך במשמרת, והרכזת תראה את השעות.)</small>';
+  twCombosOf(o.person, o.day).forEach(x => { const part = twWholeOf(o.person, o.day, x.shift) === 'part';
+    h += `<span class="tw-whole"><b>${TW_SHIFT[x.shift]}:</b> ${part ? `רק ${twL(x.pt.from + '–' + x.pt.to)}` : 'כל המשמרת'}${can ? ` <button type="button" class="btn ghost small tw-whole-btn" data-tw-whole="${twKey(o.day, x.shift)}">שינוי</button>` : ''}</span>`; });
+  return h;
+}
+// the question, one tap -> true (the whole shift) / false (only her hours) / null (closed without an answer)
+function twAskWhole(day, shift, pt, cur){
+  return new Promise(resolve => {
+    let done = false; const end = v => { if(done) return; done = true; sh.remove(); resolve(v); };
+    const sub = pt.cutStart && pt.cutEnd ? `לא לפני ${pt.from} ולא אחרי ${pt.to}` : pt.cutStart ? `לא לשבץ אותי לפני ${pt.from}` : `לא לשבץ אותי אחרי ${pt.to}`;
+    const sh = twSheet(`<h2>ביום ${DOW_NAMES[dowOf(day)]} ${twL(twShort(day))} סימנת גם ${TW_SHIFT[shift]}</h2><div class="pnote">השעות שכתבת הן רק חלק מהמשמרת.</div>
+      <div class="tw-whole-ask"><button type="button" class="btn ghost${cur === 'whole' ? ' on' : ''}" data-tw-w="1"><b>כל המשמרת</b><small>אפשר לשבץ אותי ${twL(pt.full[0] + '–' + pt.full[1])}</small></button>
+      <button type="button" class="btn ghost${cur === 'part' ? ' on' : ''}" data-tw-w="0"><b>רק ${twL(pt.from + '–' + pt.to)}</b><small>${sub}</small></button></div>`);
+    sh._onClose = () => end(null);
+    sh.querySelectorAll('[data-tw-w]').forEach(b => b.addEventListener('click', () => end(b.dataset.twW === '1')));
+    sh.addEventListener('click', e => { if(e.target === sh) end(null); });
+  });
+}
+function twWholeSet(person, day, shift, v){
+  const o = TW.options.find(x => x.person === person.id && x.day === day && x.shift === shift); if(!o) return;
+  o.whole = v; const period = TW.period;
+  twQueue(() => sbPersonal.from('tw_option').update({ whole:v }).eq('period', period).eq('person', person.id).eq('day', day).eq('shift', shift));
+}
+// after a change of the marks or of the hours: a NEW "marked shift + hours that touch a part of it" is asked about at once, each one once
+// (what was there when the screen opened is not asked about: its line has "שינוי")
+const TW_SEEN = {};
+function twAskNewCombos(person){
+  if(!TW.wholeOk || !twCanMark(person)) return;
+  const tag = TW.period + '|' + person.id, first = !TW_SEEN[tag], seen = TW_SEEN[tag] = TW_SEEN[tag] || {}, now = {}, ask = [];
+  twDays(TW.period).forEach(day => twCombosOf(person.id, day).forEach(x => { now[twKey(day, x.shift)] = x; }));
+  Object.keys(seen).forEach(k => { if(!now[k]) delete seen[k]; });
+  Object.keys(now).forEach(k => { const sig = now[k].pt.from + now[k].pt.to; if(seen[k] === sig) return; if(!first) ask.push(k); seen[k] = sig; });
+  if(!ask.length) return;
+  (async () => {
+    let any = false;
+    for(const k of ask){ const [day, shift] = k.split('|'), v = await twAskWhole(day, shift, now[k].pt, null); if(v !== null){ twWholeSet(person, day, shift, v); any = true; } }
+    if(any) twKeepScroll();
+  })();
+}
+// what the build gets from the marks and from the hours of one's own: options = the whole shifts she offered; parts = her own hours, used
+// only for a place that stayed empty. A marked shift with "only the hours" leaves the options and becomes a part.
+function twHoursInput(options, others){
+  if(!TW.wholeOk) return { options, parts:[] };
+  const parts = [], full = [];
+  const add = (o, pt) => parts.push(Object.assign({ person:o.person, day:o.day, shift:o.shift, min:pt.min }, pt.all ? {} : { from:pt.from, to:pt.to }));
+  options.forEach(o => { const pt = o.whole === false ? twPartOf(o.person, o.day, o.shift, others || []) : null; if(pt && !pt.all) add(o, pt); else full.push(o); });
+  (others || []).forEach(ot => twSlots(ot.day).forEach(s => {
+    if(options.some(o => o.person === ot.person && o.day === ot.day && o.shift === s.shift) || twIsFixed(ot.person, ot.day, s.shift)) return;
+    const pt = twPartOf(ot.person, ot.day, s.shift, others); if(pt) add({ person:ot.person, day:ot.day, shift:s.shift }, pt);
+  }));
+  return { options:full, parts };
+}
 // how much a person opened against the least that is asked, over the two weeks (the weekend shift counts one: Guy 19.11)
 function twCount(person){
   const days = twDays(TW.period), fixedW = [0, 0], kinds = { M:0, A:0, N:0, W:0 }, list = [];
@@ -19820,7 +19987,7 @@ function twMineHtml(){
     }).join('');
     return `<section class="tw-pweek cur"><h3>שבוע ${w + 1} מתוך 2 <span class="tw-wk-range">${twL(twShort(wd[0]) + '–' + twShort(wd[6]))}</span></h3>
       <div class="tw-cal"><span></span>${wd.map(d => dayBtn(d, 'tw-cal-day')).join('')}${TW_ROWS.map(row).join('')}</div>
-      ${others.map(([d, o]) => `<div class="tw-pother">${DOW_NAMES[dowOf(d)]} ${twShort(d)}, שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${d}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(d)]}">✕</button>` : ''}</div>`).join('')}</section>`;
+      ${others.map(([d, o]) => `<div class="tw-pother">${DOW_NAMES[dowOf(d)]} ${twShort(d)}, שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o, can)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${d}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(d)]}">✕</button>` : ''}</div>`).join('')}</section>`;
   };
   const dayRow = day => {
     const sl = twSlots(day), by = {}, o = twOtherOf(person.id, day);
@@ -19830,7 +19997,7 @@ function twMineHtml(){
     const off = ((twPrefOf(person.id) || {}).days_off || []).includes(dowOf(day)), offMarked = off && sl.some(s => twLvl(person.id, day, s.shift) !== 'no');
     return `<div class="tw-pday${off ? ' tw-off' : ''}">${dayBtn(day, 'tw-day-name')}<div class="tw-pday-slots">${cells}</div>
       ${off ? `<div class="tw-pother">${offMarked ? '<b>סימנת יום שבהגדרות כתוב שאת לא באה בו.</b> אם זה נכון השבוע, הכול בסדר.' : 'יום שבהגדרות כתוב שאת לא באה בו.'}</div>` : ''}
-      ${o ? `<div class="tw-pother">שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${day}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(day)]}">✕</button>` : ''}</div>` : ''}</div>`;
+      ${o ? `<div class="tw-pother">שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o, can)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${day}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(day)]}">✕</button>` : ''}</div>` : ''}</div>`;
   };
   const week = w => `<section class="tw-pweek${TW.week === w ? ' cur' : ''}"><h3>שבוע ${w + 1} מתוך 2 <span class="tw-wk-range">${twL(twShort(days[w * 7]) + '–' + twShort(days[w * 7 + 6]))}</span></h3>
     ${hoursHead}<div class="tw-grid">${days.slice(w * 7, w * 7 + 7).map(dayRow).join('')}</div></section>`;
@@ -19886,8 +20053,9 @@ function twDayTap(person, day){
   slots.forEach(s => twSetLv(person, day, s.shift, next));
 }
 function twSetLv(person, day, shift, next){
+  const old = TW.options.find(o => o.person === person.id && o.day === day && o.shift === shift);
   TW.options = TW.options.filter(o => !(o.person === person.id && o.day === day && o.shift === shift));
-  if(next !== 'no') TW.options.push({ period:TW.period, person:person.id, day, shift, level:next });
+  if(next !== 'no') TW.options.push(Object.assign({ period:TW.period, person:person.id, day, shift, level:next }, old && old.whole != null ? { whole:old.whole } : {}));          // ("the whole shift" / "only the hours" stays with the mark)
   const period = TW.period;
   twQueue(() => next === 'no' ? sbPersonal.from('tw_option').delete().eq('period', period).eq('person', person.id).eq('day', day).eq('shift', shift)
     : sbPersonal.from('tw_option').upsert({ period, person:person.id, day, shift, level:next }));
@@ -19927,6 +20095,13 @@ function twMineWire(box){
   box.querySelectorAll('[data-tw-wk]').forEach(b => b.addEventListener('click', () => { const w = +b.dataset.twWk; if(w === TW.week) return; TW.week = w; twKeepScroll(); }));
   go('#tw-other', async () => { if(await forOk()) twOtherSheet(person); });
   go('#tw-submit', () => twBeforeSubmit(person));
+  box.querySelectorAll('[data-tw-whole]').forEach(b => b.addEventListener('click', async () => {          // ("שינוי": the whole shift, or only her hours)
+    if(!(await forOk())) return;
+    const [day, shift] = b.dataset.twWhole.split('|'), pt = twPartOf(person.id, day, shift); if(!pt || pt.all) return;
+    const v = await twAskWhole(day, shift, pt, twWholeOf(person.id, day, shift)); if(v === null) return;
+    twWholeSet(person, day, shift, v); twKeepScroll();
+  }));
+  twAskNewCombos(person);
 }
 // "יש כאן משהו לשמור": the save button turns green and blinks softly when something changed (Guy 24.11), the same in every screen of
 // the coordinator. inputs: the fields that it saves; the button is "ready" when one of them differs from how it was
@@ -20053,6 +20228,7 @@ function twLvlOf(pid, day, sh){
   if(twIsFixed(pid, day, sh)) return 'yes';
   const o = TW.options.find(x => x.person === pid && x.day === day && x.shift === sh);
   if(o) return o.level === 'can' ? 'can' : 'yes';
+  if(TW.wholeOk && twPartOf(pid, day, sh)) return 'yes';          // (hours of her own that reach this shift: a "yes" inside them, as the first site)
   return TW.options.some(x => x.person === pid) || TW.subs.some(s => s.person === pid) ? 'no' : 'none';
 }
 const TW_LV4 = [['yes', 'כן'], ['can', 'יכולה'], ['no', 'לא'], ['none', 'לא סומן']];
@@ -20323,7 +20499,7 @@ function twCellSheet(key){
     .sort((a, b) => RANK[a.lv] - RANK[b.lv] || twDisp(a.p).localeCompare(twDisp(b.p), 'he'));
   const wa = (pid, lv) => (lv === 'no' || lv === 'none') && (TW.phones || {})[pid] ? `<a class="wa-btn" target="_blank" rel="noopener" href="${pEsc(twWaLink(pid, day, shift))}" aria-label="שאלה בוואטסאפ ל${pEsc(twName(pid))}" title="שאלה בוואטסאפ">${TW_WA_SVG}</a>` : '';
   const list = (attr, title) => `<div class="tw-ed-list" role="listbox"><div class="tw-ed-head">${title ? `<b>${title}</b>` : ''}${twLv4Key('tw-ed-key')}</div>
-    ${ranked().map(({ p, lv }) => `<div class="tw-ed-pickrow"><button type="button" class="tw-ed-item" role="option" data-lv="${lv}" ${attr}="${p.id}">${twU(twDisp(p))}</button>${wa(p.id, lv)}</div>`).join('') || '<div class="pnote">אין מדריכה פנויה.</div>'}</div>`;
+    ${ranked().map(({ p, lv }) => `<div class="tw-ed-pickrow"><button type="button" class="tw-ed-item" role="option" data-lv="${lv}" ${attr}="${p.id}">${twU(twDisp(p))}${twPartTag(p.id, day, shift)}</button>${wa(p.id, lv)}</div>`).join('') || '<div class="pnote">אין מדריכה פנויה.</div>'}</div>`;
   const draw = () => {
     if(!wrap.isConnected) return;
     if(replacing && !there().some(a => a.id === replacing)) replacing = null;
@@ -20337,14 +20513,14 @@ function twCellSheet(key){
         <button type="button" class="btn ghost small" data-tw-hrs="${a.id}">שינוי שעות</button><button type="button" class="btn ghost small" data-tw-rep="${a.id}" aria-pressed="${replacing === a.id}">החלפה</button><button type="button" class="btn ghost small" data-tw-rm="${a.id}">הסרה</button></span></div>
         ${replacing === a.id ? list('data-tw-repto', `במקום ${pEsc(twName(a.person))}:`) : ''}`;
     };
-    const pw = picked ? pairOf(picked, null) : '';
+    const pw = picked ? pairOf(picked, null) : '', pp = picked ? twPlacePart(picked, day, shift) : null;          // (pp: only her own hours reach this shift: placed in them)
     wrap.innerHTML = `<div class="sheet-card tw-sheet tw-ed"><div class="tw-sheet-head"><h2>${DOW_NAMES[dowOf(day)]} ${twShort(day)} · ${TW_SHIFT[shift]} <small class="tw-ed-hours">${shift === 'W' ? `שישי ${twNice(twWeekend(day, 'start'))} עד שבת ${twNice(twWeekend(addDays(day, 1), 'end'))}` : twNoBreak(twL(slot.hours || ''))}</small></h2><button type="button" class="btn ghost small" data-tw-x aria-label="סגירה">✕</button></div>
       ${miss ? `<div class="pwarn tw-ed-warn">⚠ ${miss === 1 ? 'חסר שיבוץ אחד' : `חסרים ${miss} שיבוצים`} במשמרת הזו</div>` : ''}
       ${open || picked ? '' : `<div class="tw-ed-rows">${rows.length ? (replacing ? rows.filter(a => a.id === replacing) : editing ? rows.filter(a => a.id === editing) : rows).map(row).join('') : '<div class="pnote">אין עדיין מדריכות במשמרת הזו.</div>'}</div>`}
       ${replacing || editing ? '' : `<h3 class="tw-ed-h">הוספת מדריכה</h3>
       <div class="tw-ed-pick"><button type="button" class="tw-ed-btn${picked ? ' sel' : ''}" id="tw-ed-open" aria-haspopup="listbox" aria-expanded="${open}"${picked ? ` data-lv="${twLvlOf(picked, day, shift)}"` : ''}><span>${picked ? twU(twName(picked)) : 'בחרו מדריכה'}</span><i aria-hidden="true">⌄</i></button>
         ${open ? list('data-tw-add') : ''}</div>
-      ${picked ? `<div class="tw-ed-hrs tw-ed-addhrs"><select id="tw-af" aria-label="משעה">${times(hm(sp[0]))}</select><span>עד</span><select id="tw-at" aria-label="עד שעה">${times(hm(sp[1]))}</select></div>
+      ${picked ? `<div class="tw-ed-hrs tw-ed-addhrs"><select id="tw-af" aria-label="משעה">${times(pp ? twHalf(pp.from, true) : hm(sp[0]))}</select><span>עד</span><select id="tw-at" aria-label="עד שעה">${times(pp ? twHalf(pp.to, false) : hm(sp[1]))}</select></div>
         ${pw ? `<div class="pwarn">⚠ ${twHandWord(pw)}. אפשר לשבץ בכל זאת.</div>` : ''}` : ''}`}
       <div class="confirm-actions tw-ed-actions">${editing ? `<button type="button" class="btn ghost" data-tw-hcancel>ביטול</button><button type="button" class="btn" data-tw-hsave="${editing}">שמירה</button>` : replacing ? '<button type="button" class="btn ghost" data-tw-repx>ביטול ההחלפה</button>' : open ? '<button type="button" class="btn ghost" data-tw-addx>ביטול</button>' : `<button type="button" class="btn ghost" data-tw-x>סגירה</button>${picked ? `<button type="button" class="btn tw-ready" id="tw-ed-add">הוספת ${twU(twName(picked))}</button>` : ''}`}</div></div>`;
     wrap.querySelectorAll('[data-tw-x]').forEach(b => b.addEventListener('click', () => wrap.remove()));
@@ -20534,7 +20710,7 @@ function twBuildWire(box){
     if(fo.error || fs.error || ft.error) throw (fo.error || fs.error || ft.error);
     TW.options = fo.data || []; TW.subs = fs.data || []; TW.others = ft.data || [];
     const hist = await twNightHist(), before = await twNightComp(), comp = before.none, owed = before.owed;
-    const seed = Math.floor(Math.random() * 2147483647), input = { people:TW.people.filter(p => p.active), options:TW.options, fixed:TW.fixed, hand:TW.asg.filter(a => a.by_hand), hist, comp, owed };
+    const seed = Math.floor(Math.random() * 2147483647), hx = twHoursInput(TW.options, TW.others), input = { people:TW.people.filter(p => p.active), options:hx.options, parts:hx.parts, fixed:TW.fixed, hand:TW.asg.filter(a => a.by_hand), hist, comp, owed };
     const res = twSolve(Object.assign({ start:TW.period, seed }, input));
     const lg = await sbPersonal.from('tw_build_log').insert({ period:TW.period, seed, input, result:{ rows:res.rows, lines:res.lines, missing:res.missing } });
     if(lg.error && !/tw_build_log|PGRST205|42P01/.test(JSON.stringify(lg.error))) throw lg.error;          // (a database before scheduling-v80.sql has no log: build anyway)
@@ -20629,7 +20805,7 @@ function twDemoOptions(person){
 // builder sees it.
 // a small random-number maker with a seed (mulberry32): the same seed gives the same numbers, so a build can be made again exactly
 function twRng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }){
+function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed, parts }){
   const rnd = twRng(seed == null ? 1 : seed);
   hist = hist || {};
   const compPrev = new Set(comp || []);
@@ -20791,8 +20967,26 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
       if(nightIn(p.id, 0) || nightIn(p.id, 1)){ const t = nights[p.id][0] + nights[p.id][1], aim = 2 + Math.max(-1, Math.min(1, owedN(p.id))); cost += (t - aim) * (t - aim) * 12; }
     });
     // (Guy 26.11: an empty shift is always worse, so fewer empty shifts first, and only then the rest of the cost)
-    if(!best || missing.length < best.missing.length || (missing.length === best.missing.length && cost < best.cost)) best = { cost, filled, missing, load, nights, overN, doubles:[...doubles].filter(id => !(compIn(id, 0) || compIn(id, 1))), comps:[...doubles].filter(id => compIn(id, 0) || compIn(id, 1)) };
+    if(!best || missing.length < best.missing.length || (missing.length === best.missing.length && cost < best.cost)) best = { cost, filled, missing, load, nights, got, wload, overN, doubles:[...doubles].filter(id => !(compIn(id, 0) || compIn(id, 1))), comps:[...doubles].filter(id => compIn(id, 0) || compIn(id, 1)) };
     if(best.cost === 0) break;
+  }
+  // (Guy 2.12.2026) hours of her own: only for a place that stayed empty, in the try that won. The longest part first; never against the
+  // rest rules or a close pair, never above her most a week, never a third night in a week. Written with her hours, and said in the report.
+  const partRows = [];
+  if(parts && parts.length){
+    best.missing.slice().sort((x, y) => x.i - y.i).forEach(pl => {
+      const c = parts.filter(x => x.day === pl.day && x.shift === pl.shift && people.some(p => p.id === x.person) && !partRows.some(r => r.person === x.person && r.day === x.day)).filter(x => {
+        const p = people.find(q => q.id === x.person), a = x.from ? { from_time:x.from, to_time:x.to } : null;
+        if(best.wload[p.id][pl.week] + pl.w > twMostBuild(p)) return false;
+        if(pl.shift === 'N' && best.nights[p.id][pl.week] >= 2) return false;
+        return !best.got[p.id].some(g => twPair(p.id, g.day, g.shift, pl.day, pl.shift, g.a, a) !== '');
+      }).sort((x, y) => (y.min - x.min) || (best.load[x.person] - best.load[y.person]));
+      if(!c.length) return;
+      const x = c[0], a = x.from ? { from_time:x.from, to_time:x.to } : null;
+      best.got[x.person].push(Object.assign({}, pl, { a })); best.load[x.person] += pl.w; best.wload[x.person][pl.week] += pl.w; if(pl.shift === 'N') best.nights[x.person][pl.week]++;
+      best.missing.splice(best.missing.indexOf(pl), 1);
+      partRows.push({ day:pl.day, shift:pl.shift, person:x.person, from:x.from || null, to:x.to || null });
+    });
   }
   const lines = [];
   const needAll = places.reduce((n, pl) => n + pl.w, 0) + pre.reduce((n, a) => n + slotW(a.day, a.shift), 0), haveAll = people.reduce((n, p) => n + twMostBuild(p) * 2, 0);
@@ -20807,10 +21001,13 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
   [0, 1].forEach(w => { const none = people.filter(p => best.nights[p.id][w] === 0 && nightOffer[p.id] && nightOffer[p.id][w]).map(twDisp); if(none.length) lines.push(`שבוע ${w + 1}, בלי לילה למרות שסימנה לילה: ${none.join(', ')}`); });
   const cans = best.filled.filter(f => isCan(f.pid, f.pl)).length;
   if(cans) lines.push(`${cans === 1 ? 'שיבוץ אחד נעשה' : cans + ' שיבוצים נעשו'} במשמרות שסומנו "יכולה", כי לא היה מי שסימן "כן".`);
+  partRows.forEach(r => lines.push(`שיבוץ לפי שעות אחרות, כי המקום נשאר ריק: ${twDisp(people.find(p => p.id === r.person))}, ${DOW_NAMES[dowOf(r.day)]} ${twShort(r.day)}, ${TW_SHIFT[r.shift]}${r.from ? ` \u2066${r.from}–${r.to}\u2069` : ''}`));
   if(!lines.length) lines.push('כל המשמרות מלאות, וכל העובדות קיבלו את מספר המשמרות שלהן.');
   const rows = pre.filter(a => a.fixedRow).map(a => ({ day:a.day, shift:a.shift, person:a.person, third:false, fixed:true, by_hand:false }))
-    .concat(best.filled.map(f => ({ day:f.pl.day, shift:f.pl.shift, person:f.pid, third:false, fixed:false, by_hand:false })));
-  return { rows, lines, missing:best.missing.length, over:best.overN };
+    .concat(best.filled.map(f => ({ day:f.pl.day, shift:f.pl.shift, person:f.pid, third:false, fixed:false, by_hand:false })))
+    .concat(partRows.map(r => ({ day:r.day, shift:r.shift, person:r.person, third:false, fixed:false, by_hand:false, from_time:r.from, to_time:r.to })));
+  if(partRows.length) rows.forEach(r => { if(!('from_time' in r)){ r.from_time = null; r.to_time = null; } });          // (rows saved together carry the same fields)
+  return { rows, lines, missing:best.missing.length, over:best.overN, parts:partRows.length };
 }
 
 // the most shifts a week: her own, or the same as the least (scheduling-v92.sql; a database without it has only one number)
@@ -21534,7 +21731,9 @@ function twAttentionAll(){
   }));
   TW.asg.forEach(a => {
     const p = twPerson(a.person); if(!p) return;
-    if(a.by_hand && twLvl(a.person, a.day, a.shift) === 'no' && !a.ok) out.push({ cls:'bad', t:word(a.day, a.shift), x:`${twDisp(p)} שובצה ביד בלי שסימנה את המשמרת, ועוד לא סומן "אישרה".`, go:twKey(a.day, a.shift) });
+    // (Guy 2.12.2026) a part of a shift the build gave by her own hours, because the place stayed empty: said here, the decision is the builder's
+    if(!a.by_hand && a.from_time && a.to_time) out.push({ cls:'warn', t:`${twDisp(p)} · חלק ממשמרת`, x:`${word(a.day, a.shift)}: רק \u2066${twHm(a.from_time)}–${twHm(a.to_time)}\u2069, לפי השעות האחרות שלה. ההחלטה שלך.`, go:twKey(a.day, a.shift) });
+    if(a.by_hand && twLvl(a.person, a.day, a.shift) === 'no' && !a.ok && !(TW.wholeOk && twPartOf(a.person, a.day, a.shift))) out.push({ cls:'bad', t:word(a.day, a.shift), x:`${twDisp(p)} שובצה ביד בלי שסימנה את המשמרת, ועוד לא סומן "אישרה".`, go:twKey(a.day, a.shift) });
     TW.asg.filter(b => b.person === a.person && b !== a && b.day >= a.day).forEach(b => {
       if(b.day === a.day && twSpan(b.day, b.shift, b)[0] < twSpan(a.day, a.shift, a)[0]) return;          // (each pair once, the earlier first)
       const k = twHandPair(a.person, a.day, a.shift, b.day, b.shift, a, b);
