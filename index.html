@@ -2042,18 +2042,19 @@
 .th-tpl-list{ display:flex; flex-direction:column; gap:6px; max-height:55vh; overflow:auto; } .th-tpl-item{ text-align:start; display:flex; flex-direction:column; gap:3px; padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:none; color:inherit; font:inherit; cursor:pointer; } .th-tpl-item small{ opacity:.8; }
 .th-kcard-acts{ display:flex; gap:6px; flex-wrap:wrap; } .obs-item.question{ border-inline-start:3px solid #f2c14e; } .obs-q{ margin-inline-end:6px; }
 
-/* the plan videos (14zc): a temporary style until the design session */
+/* the plan videos (14zc): the look of the silent tutorial videos (Guy 2026-12-02): the child's character on a calm background, one green bubble at a time */
 .pv-sheet .sheet-card{ max-width:860px; }
-.pv-stage{ position:relative; aspect-ratio:16/9; width:100%; border-radius:16px; overflow:hidden; background:radial-gradient(120% 90% at 80% 10%, #2a3a8a 0%, #121a3d 55%, #0b1027 100%); color:#eef1fb; }
-.pv-scene{ position:absolute; inset:0 0 14%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4% 7%; opacity:0; transform:translateY(12px); transition:opacity .6s, transform .6s; }
-.pv-scene.on{ opacity:1; transform:none; } .pv-kicker{ color:#f2c14e; font-weight:700; font-size:clamp(11px, 1.8vw, 16px); margin-bottom:1%; }
-.pv-big{ font-size:clamp(18px, 4vw, 40px); font-weight:800; line-height:1.15; margin-bottom:2%; text-wrap:balance; } .pv-body{ width:100%; display:flex; flex-direction:column; align-items:center; gap:6px; }
-.pv-body .th-av{ transform:scale(1.8); margin:14px 0; } .tv-mid{ font-size:clamp(13px, 2.2vw, 22px); max-width:88%; line-height:1.4; }
-.tv-chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; } .tv-chips span{ background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:4px 12px; font-weight:700; font-size:clamp(12px, 2vw, 20px); }
-.tv-goal{ width:92%; text-align:start; background:rgba(255,255,255,.06); border-inline-start:5px solid #5fd3c4; border-radius:12px; padding:6px 12px; } .tv-goal b{ display:block; font-size:clamp(13px, 2.2vw, 22px); } .tv-goal span{ font-size:clamp(11px, 1.7vw, 17px); opacity:.85; }
-.tv-step{ width:92%; display:flex; gap:10px; align-items:flex-start; text-align:start; background:rgba(255,255,255,.06); border-radius:12px; padding:6px 12px; } .tv-step b{ color:#f2c14e; font-size:clamp(14px, 2.4vw, 24px); } .tv-step span{ font-size:clamp(12px, 1.9vw, 19px); }
-.pv-sub{ position:absolute; bottom:4%; inset-inline:5%; text-align:center; font-size:clamp(11px, 1.6vw, 16px); background:rgba(0,0,0,.45); border-radius:10px; padding:.5em 1em; }
-.pv-bar{ position:absolute; bottom:0; inset-inline:0; height:5px; background:rgba(255,255,255,.08); } .pv-bar i{ display:block; height:100%; width:0; background:#f2c14e; transition:width .4s; }
+.pv-stage{ position:relative; aspect-ratio:16/9; width:100%; border-radius:16px; overflow:hidden; background:radial-gradient(120% 90% at 50% 100%, #3b362d 0%, #24211c 55%, #1c1a17 100%); color:#fff; }
+.pv-kid{ position:absolute; bottom:9%; inset-inline:0; display:flex; justify-content:center; } .pv-kid .th-av{ transform:scale(2.4); transform-origin:50% 100%; }
+.pv-bub{ position:absolute; bottom:47%; left:50%; width:max-content; max-width:84%; transform:translate(-50%, 10px); opacity:0; background:#2f6e48; border:3px solid #fff; border-radius:22px; padding:.5em 1em .6em; text-align:center; box-shadow:0 6px 0 rgba(0,0,0,.3); }
+.pv-bub.on{ opacity:1; transform:translate(-50%, 0); transition:opacity .45s, transform .45s; }
+.pv-bub::after{ content:""; position:absolute; top:100%; left:50%; margin-left:-12px; border:12px solid transparent; border-top-color:#fff; border-bottom:0; }
+.pv-bub small{ display:block; font-size:clamp(11px, 1.6vw, 15px); font-weight:600; opacity:.85; } .pv-bub small:empty{ display:none; }
+.pv-bub b{ display:block; font-size:clamp(15px, 3vw, 28px); font-weight:800; line-height:1.3; text-wrap:balance; overflow-wrap:anywhere; }
+.pv-mute{ position:absolute; top:8px; inset-inline-end:8px; z-index:1; min-width:44px; min-height:44px; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.35); color:#fff; font-size:18px; cursor:pointer; }
+@media (max-width:520px){ .pv-stage{ aspect-ratio:4/5; } .pv-bub{ max-width:90%; bottom:40%; } .pv-kid{ bottom:8%; } }
+@media (prefers-reduced-motion:reduce){ .pv-bub.on{ transition:none; } }
+.pv-bar{ position:absolute; bottom:0; inset-inline:0; height:5px; background:rgba(255,255,255,.08); } .pv-bar i{ display:block; height:100%; width:0; background:#9eb08f; transition:width .4s; }
 .pv-panel{ border:1px solid rgba(255,255,255,.15); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; flex-direction:column; gap:6px; } .pv-panel.draft{ border-color:#f2c14e; } .pv-panel.ok{ border-color:#5fd3c4; }
 .pv-acts{ display:flex; gap:6px; flex-wrap:wrap; } .pv-btn{ margin:6px 0; } .pv-new{ background:#D64545; color:#fff; border-radius:999px; padding:0 7px; font-size:11px; margin-inline-start:4px; }
 .pv-banner{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 10px; border-radius:12px; background:rgba(242,193,78,.12); border:1px solid rgba(242,193,78,.4); margin-bottom:10px; }
@@ -15419,10 +15420,9 @@ async function ctlDuties(box){
 
 // ---------- MERCURY: THE PLAN VIDEOS (scheduling-v41.sql; decisions 66-76, 84, 89, 90, 93) ----------
 // A full update of a plan makes a draft video. The video is built here, in the browser, from the published plan: the child's character from the
-// space journey, the strengths, the goals in focus, what the staff does, what to avoid; captions always, the computer voice where the device has a
-// Hebrew one; up to about two minutes. The responsible therapist approves or rejects it; only an approved one is shown to the staff (in the child's
+// space journey, the strengths, the goals in focus, what the staff does, what to avoid; one green bubble at a time with a few words and quiet music (no computer voice); up to about two minutes. The responsible therapist approves or rejects it; only an approved one is shown to the staff (in the child's
 // card, and a "סרטון חדש" line until they watched it). Watching 80% of it counts as watched. The coordinator sees who has not watched yet; the
-// admin has an overview of the whole center. The style is temporary, until the design session.
+// admin has an overview of the whole center.
 async function thpVideosLoad(){
   thp.videos = {}; thp.myViews = {}; thp.allViews = null; thp.vOk = false;
   try {
@@ -15443,55 +15443,77 @@ const thpVideoNew = id => { const v = thpVideoOf(id); return !!v && (thp.myViews
 // who must watch (decision 74): instructors, service girls and teachers who are active
 const thpWatchers = () => (portalLoad().instructors || []).filter(p => p.active !== false && ['instructor', 'service', 'teacher'].includes(p.role));
 
-// ---- the scenes of one child's video, from the plan (the main things for the instructor: decision 71); a fixed wording (decision 96)
+// ---- the scenes of one child's video, from the plan (the main things for the instructor: decision 71); a fixed wording (decision 96).
+// The style of Mercury's silent tutorial videos (Guy 2026-11-27 and 2026-12-02, decisions 137, 141): the child's character on a calm background,
+// ONE green bubble at a time with a few words, quiet music with a mute button; no computer voice. Every scene is one bubble: { k, label, text }.
 function planVideoScenes(id, c){
   const kid = roster.find(x => x.id === id), name = kid ? displayName(kid) : '', goals = (c.goals || []).filter(g => g.title), focus = goals.filter(g => g.focus).slice(0, 3);
-  const strengths = [...new Set(goals.flatMap(g => g.strengths || []))].slice(0, 6), todo = focus.filter(g => g.interventions);
-  const s = [{ k:'intro', kicker:'התוכנית הטיפולית · לצוות', big:name, html:thpAvatar(kid || { id }), say:`התוכנית הטיפולית של ${name}. סיכום קצר לצוות.` }];
-  if(c.summary) s.push({ k:'sum', kicker:'בקצרה', big:'מה חשוב לדעת עכשיו', html:`<div class="tv-mid">${pEsc(c.summary)}</div>`, say:c.summary });
-  if(strengths.length) s.push({ k:'str', kicker:'על מה נשענים', big:`החוזקות של ${name}`, html:`<div class="tv-chips">${strengths.map(x => `<span>${pEsc(x)}</span>`).join('')}</div>`, say:`החוזקות של ${name}: ${strengths.join(', ')}.` });
-  if(focus.length) s.push({ k:'goals', kicker:'המטרות', big:focus.length === 1 ? 'המטרה במוקד' : `${focus.length} מטרות במוקד`, html:focus.map(g => `<div class="tv-goal"><b>${pEsc(g.title)}</b>${g.why_staff || g.targets ? `<span>${pEsc(g.why_staff || g.targets)}</span>` : ''}</div>`).join(''), say:`המטרות במוקד: ${focus.map(g => g.title + (g.why_staff ? '. ' + g.why_staff : '')).join('. ')}.` });          // (why it matters, in plain words: decision 100)
-  if(todo.length) s.push({ k:'todo', kicker:'מה הצוות עושה', big:`איך עוזרים ל${name} ביום־יום`, html:todo.map((g, i) => `<div class="tv-step"><b>${i + 1}</b><span>${pEsc(g.interventions)}</span></div>`).join(''), say:`איך עוזרים: ${todo.map(g => g.interventions).join('. ')}.` });
-  if(c.signs || c.calm) s.push({ k:'calm', kicker:'ברגעים קשים', big:'אותות מוקדמים ומה מרגיע', html:`${c.signs ? `<div class="tv-goal"><b>אותות מוקדמים</b><span>${pEsc(c.signs)}</span></div>` : ''}${c.calm ? `<div class="tv-goal"><b>מה עוזר להירגע</b><span>${pEsc(c.calm)}</span></div>` : ''}`, say:[c.signs ? `אותות מוקדמים: ${c.signs}.` : '', c.calm ? `מה עוזר להירגע: ${c.calm}.` : ''].join(' ') });
-  if(c.avoid) s.push({ k:'avoid', kicker:'חשוב לדעת', big:'ממה להימנע', html:`<div class="tv-mid">${pEsc(c.avoid)}</div>`, say:`ממה להימנע: ${c.avoid}.` });
-  s.push({ k:'end', kicker:'', big:'תודה לכל הצוות!', html:'<div class="tv-mid">כל צעד קטן במטרות מקדם את המסע.</div>', say:'תודה לכל הצוות.' });
+  const s = [{ k:'intro', label:'התוכנית הטיפולית', text:name }];
+  [...new Set(goals.flatMap(g => g.strengths || []))].slice(0, 4).forEach(x => s.push({ k:'str', label:'חוזקה', text:x }));
+  focus.forEach(g => {
+    s.push({ k:'goals', label:'המטרה במוקד', text:g.title });
+    if(g.why_staff) s.push({ k:'goals', label:'למה זה חשוב', text:g.why_staff });
+    if(typeof tpIsV2 === 'function' && tpIsV2(g)){
+      (g.targets_list || []).forEach(t => { if(t.staff) s.push({ k:'goals', label:'היעד', text:t.staff }); });
+      (g.interventions_list || []).slice(0, 3).forEach(i => { s.push({ k:'todo', label:'מה עושים', text:i.name }); const say = (i.sentences || [])[0]; if(say) s.push({ k:'todo', label:'משפט לומר', text:`"${say}"` }); });
+    } else if(g.interventions) s.push({ k:'todo', label:'מה עושים', text:g.interventions });
+  });
+  if(c.signs) s.push({ k:'calm', label:'אותות מוקדמים', text:c.signs });
+  if(c.calm) s.push({ k:'calm', label:'מה עוזר להירגע', text:c.calm });
+  if(c.avoid) s.push({ k:'avoid', label:'ממה להימנע', text:c.avoid });
+  s.push({ k:'end', label:'', text:'תודה לכל הצוות!' });
   return s;
 }
-const planVideoMs = say => Math.max(3500, String(say || '').split(/\s+/).length * 430) + 700;          // (how long a scene stays when there is no voice)
-const pvHeVoice = () => { try { return speechSynthesis.getVoices().find(v => /^he/i.test(v.lang)) || null; } catch(e){ return null; } };
+const planVideoMs = text => Math.max(2600, String(text || '').split(/\s+/).length * 450) + 500;          // (how long a bubble stays)
+// the quiet music: made here, in the browser (plucked chords and a soft bass, like the tutorial videos' tune); no file, no weight for the site
+function pvMusic(){
+  let ctx = null, gain = null, timer = null, bar = 0, t0 = 0, muted = false;
+  try { muted = localStorage.getItem('pvMute') === '1'; } catch(e){}
+  const note = m => 440 * Math.pow(2, (m - 69) / 12), beat = 60 / 84, chords = [[48, [60, 64, 67, 72]], [43, [59, 62, 67, 71]], [45, [60, 64, 69, 72]], [41, [60, 65, 69, 72]]], pat = [0, 2, 1, 3, 2, 1, 3, 2];
+  const tone = (f, at, dur, g, type) => { const o = ctx.createOscillator(), e = ctx.createGain(); o.type = type; o.frequency.value = f; e.gain.setValueAtTime(0.0001, at); e.gain.linearRampToValueAtTime(g, at + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(e); e.connect(gain); o.start(at); o.stop(at + dur + 0.05); };
+  const sched = () => { if(!ctx) return; while(t0 < ctx.currentTime + 1.2){ const ch = chords[bar % 4]; pat.forEach((p, k) => tone(note(ch[1][p]), t0 + k * beat / 2, 1.1, 0.05, 'triangle')); [0, 2].forEach(k => tone(note(ch[0]), t0 + k * beat, 1.4, 0.07, 'sine')); t0 += 4 * beat; bar++; } };
+  return {
+    get muted(){ return muted; },
+    start(){ try { const A = window.AudioContext || window.webkitAudioContext; if(!A) return; if(!ctx){ ctx = new A(); gain = ctx.createGain(); gain.gain.value = muted ? 0 : 0.5; gain.connect(ctx.destination); } ctx.resume(); if(timer) return; t0 = ctx.currentTime + 0.1; bar = 0; sched(); timer = setInterval(sched, 400); } catch(e){} },
+    stop(){ clearInterval(timer); timer = null; try { if(ctx) ctx.close(); } catch(e){} ctx = null; },
+    mute(m){ muted = !!m; try { localStorage.setItem('pvMute', muted ? '1' : '0'); } catch(e){} if(gain) gain.gain.value = muted ? 0 : 0.5; }
+  };
+}
 // play one child's video in a window; opts.video (to record the watching), opts.draft (the therapist's look before approving)
 function planVideoPlay(id, opts){
   opts = opts || {};
   const g = thp.guidance && thp.guidance[id]; if(!g || !g.content){ toast('עוד אין תוכנית שפורסמה'); return; }
-  const scenes = planVideoScenes(id, g.content), total = scenes.reduce((s, x) => s + planVideoMs(x.say), 0);
-  const sh = portalSheet(`<div class="pv-wrap"><div class="pv-stage" id="pv-stage">${scenes.map((x, i) => `<div class="pv-scene" data-pv="${i}"><div class="pv-kicker">${pEsc(x.kicker)}</div><div class="pv-big ar-keep">${pEsc(x.big)}</div><div class="pv-body ar-keep">${x.html}</div></div>`).join('')}
-      <div class="pv-sub ar-keep" id="pv-sub"></div><div class="pv-bar"><i id="pv-bar"></i></div></div>
+  const scenes = planVideoScenes(id, g.content), total = scenes.reduce((s, x) => s + planVideoMs(x.text), 0), kid = roster.find(x => x.id === id), music = pvMusic();
+  const sh = portalSheet(`<div class="pv-wrap"><div class="pv-stage" id="pv-stage" data-n="${scenes.length}">
+      <button type="button" class="pv-mute" id="pv-mute"></button>
+      <div class="pv-bub" id="pv-bub"><small id="pv-lab"></small><b class="ar-keep" id="pv-txt"></b></div>
+      <div class="pv-kid">${thpAvatar(kid || { id })}</div><div class="pv-bar"><i id="pv-bar"></i></div></div>
     ${opts.draft ? '<div class="pnote">טיוטה: המדריכים יראו את הסרטון רק אחרי שתאשרו.</div>' : ''}
     <div class="confirm-actions"><button type="button" class="btn ghost" data-close>סגירה</button><button type="button" class="btn" id="pv-play">▶ הפעלה</button></div></div>`);
   sh.classList.add('pv-sheet');
   let run = 0, recorded = 0;
-  const stopSpeech = () => { try { speechSynthesis.cancel(); } catch(e){} };
   const record = pct => { if(!opts.video || pct <= recorded) return; recorded = pct;          // (decision 72: 80% of it counts as watched)
     if(pct >= 80 || pct === 100){ thp.myViews[opts.video] = Math.max(thp.myViews[opts.video] || 0, pct); sbPersonal.from('video_views').upsert({ video_id:opts.video, staff_id:srv.me, pct, watched_at:new Date().toISOString() }).then(() => {}, () => {}); } };
-  const speak = text => new Promise(res => { const ms = planVideoMs(text) - 700;
-    const v = pvHeVoice(); if(!v || !('speechSynthesis' in window)){ setTimeout(res, ms); return; }
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'he-IL'; u.voice = v; let done = false; const fin = () => { if(!done){ done = true; res(); } }; u.onend = fin; u.onerror = fin; stopSpeech(); speechSynthesis.speak(u); setTimeout(fin, ms + 6000); } catch(e){ setTimeout(res, ms); } });
-  const show = i => { sh.querySelectorAll('.pv-scene').forEach((el, k) => el.classList.toggle('on', k === i)); sh.querySelector('#pv-sub').textContent = i >= 0 ? scenes[i].say : ''; };
+  const bub = sh.querySelector('#pv-bub'), mb = sh.querySelector('#pv-mute');
+  const muteLook = () => { mb.textContent = music.muted ? '🔇' : '🔊'; mb.setAttribute('aria-label', music.muted ? 'הפעלת המוזיקה' : 'השתקת המוזיקה'); mb.title = mb.getAttribute('aria-label'); };
+  muteLook(); mb.addEventListener('click', () => { music.mute(!music.muted); muteLook(); });
+  const show = i => { const x = scenes[i]; sh.querySelector('#pv-lab').textContent = x.label; sh.querySelector('#pv-txt').textContent = x.text; bub.classList.remove('on'); void bub.offsetWidth; bub.classList.add('on'); };
   const play = async () => {
-    const me = ++run; let done = 0; sh.querySelector('#pv-play').textContent = '↺ מההתחלה';
+    const me = ++run; let done = 0; sh.querySelector('#pv-play').textContent = '↺ מההתחלה'; sh.querySelector('#pv-bar').style.width = '0%'; music.start();
     for(let i = 0; i < scenes.length; i++){
-      if(me !== run || !sh.isConnected) return;
-      show(i); await speak(scenes[i].say); await new Promise(r => setTimeout(r, 700));
-      if(me !== run || !sh.isConnected) return;
-      done += planVideoMs(scenes[i].say); const pct = Math.round(done / total * 100);
+      if(me !== run || !sh.isConnected){ if(!sh.isConnected) music.stop(); return; }
+      show(i); await new Promise(r => setTimeout(r, planVideoMs(scenes[i].text)));
+      if(me !== run || !sh.isConnected){ if(!sh.isConnected) music.stop(); return; }
+      done += planVideoMs(scenes[i].text); const pct = Math.round(done / total * 100);
       sh.querySelector('#pv-bar').style.width = pct + '%'; if(pct >= 80) record(i === scenes.length - 1 ? 100 : Math.max(80, pct));
     }
+    music.stop();
   };
   show(0);
-  sh.querySelector('#pv-play').addEventListener('click', () => { stopSpeech(); play(); });
-  const close = sh.close; sh.close = () => { run++; stopSpeech(); close(); };
-  sh.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { run++; stopSpeech(); }));
-  sh.addEventListener('click', e => { if(e.target === sh){ run++; stopSpeech(); } });          // (closed by a tap outside: the voice stops too)
+  sh.querySelector('#pv-play').addEventListener('click', () => { play(); });
+  const close = sh.close; sh.close = () => { run++; music.stop(); close(); };
+  sh.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { run++; music.stop(); }));
+  sh.addEventListener('click', e => { if(e.target === sh){ run++; music.stop(); } });          // (closed by a tap outside: the music stops too)
   return sh;
 }
 
@@ -16888,7 +16910,7 @@ function tpSpiralPick(t){          // (the builder: what is marked now, then the
     ${tpLadderHtml(t, { pick:true })}
   </div>`;
 }
-// ---- the staff's view of one goal (Q21, Q25-27): the plain targets, the interventions with their approach, 2 sentences + "עוד", 👍/👎
+// ---- the staff's view of one goal (Q21, Q25-27): the plain targets, the interventions with their approach, 2 sentences + "עוד". No 👍/👎 for the staff any more (Guy 2026-11-27, decision 139); old marks still weigh in the history.
 // the approach of an intervention, faint; what it is in one line from the method's card: a bubble under the mouse, "מה זה?" (very secondary) on a touch screen (Guy 2026-10-30)
 function tpApprHtml(a){
   if(!a) return '';
@@ -16901,8 +16923,7 @@ function tpStaffGoalHtml(childId, g, withFeedback){
   const sents = (g.interventions_list || []).flatMap(i => i.sentences || []);
   return `<div class="tp-sg"><b class="ar-keep">${pEsc(g.title)}</b>${g.why_staff ? `<div class="tp-sg-why ar-keep">${pEsc(g.why_staff)}</div>` : ''}
     ${(g.targets_list || []).length ? `<div class="tp-sg-t">${g.targets_list.map(t => `<div class="ar-keep">🎯 ${pEsc(t.staff || '')}</div>`).join('')}</div>` : ''}
-    ${(g.interventions_list || []).map(i => `<div class="tp-sg-i"><span class="ar-keep"><b>${pEsc(i.name)}</b> ${pEsc(i.what)}${i.freq ? ` <small>(${pEsc(i.freq)})</small>` : ''}${i.avoid ? `<small class="tp-avoid">🚫 ${pEsc(i.avoid)}</small>` : ''}</span>${tpApprHtml(i.approach)}
-      ${withFeedback ? `<span class="tp-fb"><button type="button" data-fb="${pEsc(childId)}|${pEsc(g.id)}|${pEsc(i.id)}|up" aria-label="עבד">👍</button><button type="button" data-fb="${pEsc(childId)}|${pEsc(g.id)}|${pEsc(i.id)}|down" aria-label="לא עבד">👎</button></span>` : ''}</div>`).join('')}
+    ${(g.interventions_list || []).map(i => `<div class="tp-sg-i"><span class="ar-keep"><b>${pEsc(i.name)}</b> ${pEsc(i.what)}${i.freq ? ` <small>(${pEsc(i.freq)})</small>` : ''}${i.avoid ? `<small class="tp-avoid">🚫 ${pEsc(i.avoid)}</small>` : ''}</span>${tpApprHtml(i.approach)}</div>`).join('')}
     ${sents.length ? `<div class="tp-sg-s ar-keep">${sents.slice(0, 2).map(t => `<div>${SAY}${pEsc(t)}</div>`).join('')}${sents.length > 2 ? `<details><summary>עוד</summary>${sents.slice(2).map(t => `<div>${SAY}${pEsc(t)}</div>`).join('')}</details>` : ''}</div>` : ''}</div>`;
 }
 function tpWireFeedback(box){
@@ -18750,6 +18771,8 @@ async function obsOpen(childId, kind){          // (kind 'question': "שאלה �
 // ---- the therapist: the observations on a child, newest first; "ראיתי, תודה"; a recording plays from a short-lived link
 async function obsSection(childId, box){
   if(!box) return;
+  // only the child's responsible therapist (or her substitute) reads the observations; not the admin (Guy 2026-11-27, decision 131; scheduling-v97.sql)
+  if(!(thp.mine || []).includes(childId)){ box.innerHTML = '<div class="pnote">תצפיות רואים רק המטפל/ת האחראי/ת ומי שכתב/ה.</div>'; return; }
   const r = await sbPersonal.from('observations').select('*').eq('child_id', childId).order('created_at', { ascending:false }).limit(60);
   if(r.error){ box.innerHTML = ''; return; }
   const names = {}; (portalLoad().instructors || []).forEach(p => { names[p.id] = p.first; });
@@ -19666,6 +19689,10 @@ function twOtherHours(o){
   if(min <= 0) min += 24 * 60;
   return min / 60;
 }
+// a day with an opened shift and also other hours counts ONCE: she is placed by the shift, the coordinator sees the hours (Guy 27.11, option 1)
+const twOpenedOn = (pid, day) => TW.options.some(o => o.person === pid && o.day === day && !twIsFixed(pid, day, o.shift) && twSlots(day).some(s => s.shift === o.shift));
+const twOtherCounts = o => twOtherHours(o) >= TW_OTHER_MIN && !twOpenedOn(o.person, o.day);
+const twOtherNote = o => twOtherHours(o) < TW_OTHER_MIN ? ` <small>(פחות מ-${TW_OTHER_MIN} שעות, לא נספר)</small>` : twOpenedOn(o.person, o.day) ? ' <small>(סימנת גם משמרת ביום הזה: נספר פעם אחת. ישבצו אותך במשמרת, והרכזת תראה את השעות.)</small>' : '';
 // how much a person opened against the least that is asked, over the two weeks (the weekend shift counts one: Guy 19.11)
 function twCount(person){
   const days = twDays(TW.period), fixedW = [0, 0], kinds = { M:0, A:0, N:0, W:0 }, list = [];
@@ -19677,7 +19704,7 @@ function twCount(person){
     have += 1; kinds[o.shift]++; list.push([o.day, o.shift]);
     if((o.level || 'yes') === 'can') can++; else yes++;
   });
-  (TW.others || []).forEach(o => { if(o.person === person.id && days.indexOf(o.day) >= 0 && twOtherHours(o) >= TW_OTHER_MIN){ have++; other++; } });
+  (TW.others || []).forEach(o => { if(o.person === person.id && days.indexOf(o.day) >= 0 && twOtherCounts(o)){ have++; other++; } });
   let clash = 0; const pairs = [];
   list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
   for(let i = 0; i < list.length; i++) for(let j = i + 1; j < list.length; j++) if(twClash(list[i][0], list[i][1], list[j][0], list[j][1], person.id)){ clash++; pairs.push([list[i], list[j]]); }
@@ -19690,7 +19717,7 @@ const TW_MIX = { 3:{ d:0, a:1, n:2 }, 4:{ d:6, a:1, n:2 }, 5:{ d:7, a:2, n:3 } }
 function twWeekCount(person, w, fixed){
   const days = twDays(TW.period).slice(w * 7, w * 7 + 7), list = [];
   TW.options.forEach(o => { if(o.person === person.id && days.indexOf(o.day) >= 0 && !twIsFixed(person.id, o.day, o.shift) && twSlots(o.day).some(s => s.shift === o.shift)) list.push([o.day, o.shift]); });
-  const others = (TW.others || []).filter(o => o.person === person.id && days.indexOf(o.day) >= 0 && twOtherHours(o) >= TW_OTHER_MIN).length;
+  const others = (TW.others || []).filter(o => o.person === person.id && days.indexOf(o.day) >= 0 && twOtherCounts(o)).length;
   const need = Math.max(0, person.per_week - (fixed || 0)) * 2, have = list.length + others;
   const nights = list.filter(x => x[1] === 'N').length, afternoons = list.filter(x => x[1] === 'A').length;
   const rule = !fixed && TW_MIX[person.per_week], mix = !!rule, dayN = list.filter(x => x[1] !== 'N').length + others;
@@ -19792,7 +19819,7 @@ function twMineHtml(){
     }).join('');
     return `<section class="tw-pweek cur"><h3>שבוע ${w + 1} מתוך 2 <span class="tw-wk-range">${twL(twShort(wd[0]) + '–' + twShort(wd[6]))}</span></h3>
       <div class="tw-cal"><span></span>${wd.map(d => dayBtn(d, 'tw-cal-day')).join('')}${TW_ROWS.map(row).join('')}</div>
-      ${others.map(([d, o]) => `<div class="tw-pother">${DOW_NAMES[dowOf(d)]} ${twShort(d)}, שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherHours(o) < TW_OTHER_MIN ? ` <small>(פחות מ-${TW_OTHER_MIN} שעות, לא נספר)</small>` : ''}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${d}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(d)]}">✕</button>` : ''}</div>`).join('')}</section>`;
+      ${others.map(([d, o]) => `<div class="tw-pother">${DOW_NAMES[dowOf(d)]} ${twShort(d)}, שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${d}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(d)]}">✕</button>` : ''}</div>`).join('')}</section>`;
   };
   const dayRow = day => {
     const sl = twSlots(day), by = {}, o = twOtherOf(person.id, day);
@@ -19802,7 +19829,7 @@ function twMineHtml(){
     const off = ((twPrefOf(person.id) || {}).days_off || []).includes(dowOf(day)), offMarked = off && sl.some(s => twLvl(person.id, day, s.shift) !== 'no');
     return `<div class="tw-pday${off ? ' tw-off' : ''}">${dayBtn(day, 'tw-day-name')}<div class="tw-pday-slots">${cells}</div>
       ${off ? `<div class="tw-pother">${offMarked ? '<b>סימנת יום שבהגדרות כתוב שאת לא באה בו.</b> אם זה נכון השבוע, הכול בסדר.' : 'יום שבהגדרות כתוב שאת לא באה בו.'}</div>` : ''}
-      ${o ? `<div class="tw-pother">שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherHours(o) < TW_OTHER_MIN ? ` <small>(פחות מ-${TW_OTHER_MIN} שעות, לא נספר)</small>` : ''}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${day}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(day)]}">✕</button>` : ''}</div>` : ''}</div>`;
+      ${o ? `<div class="tw-pother">שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${day}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(day)]}">✕</button>` : ''}</div>` : ''}</div>`;
   };
   const week = w => `<section class="tw-pweek${TW.week === w ? ' cur' : ''}"><h3>שבוע ${w + 1} מתוך 2 <span class="tw-wk-range">${twL(twShort(days[w * 7]) + '–' + twShort(days[w * 7 + 6]))}</span></h3>
     ${hoursHead}<div class="tw-grid">${days.slice(w * 7, w * 7 + 7).map(dayRow).join('')}</div></section>`;
@@ -20039,7 +20066,7 @@ function twWeekGrid(wd, by, o){
   const nm = (a, day, sh) => { const lv = o.edit ? (a.ok ? 'yes' : twLvlOf(a.person, day, sh)) : '';          // ("✓ אישר/ה": green, as in the first site — Guy 23.11)
     if(o.ask && TW.me && a.person === TW.me.id && a.day >= today && !TW.socialOff && !(TW.swaps || []).some(s => s.assignment === a.id && (s.status === 'open' || s.status === 'taken')))
       return `<button type="button" class="tw-tc-name me" data-tw-ask="${a.id}" title="בקשת החלפה">${twU(twName(a.person))}${a.from_time && a.to_time ? `<small class="tw-nb">${twL(twHm(a.from_time) + '–' + twHm(a.to_time))}</small>` : ''}</button>`;
-    return `<span class="tw-tc-name${!o.edit && TW.me && a.person === TW.me.id ? ' me' : ''}${o.sel && o.sel === a.person ? ' sel' : ''}"${lv ? ` data-lv="${lv}"` : ''}${o.edit && a.id ? ` draggable="true" data-tw-row="${a.id}"` : ''}>${o.edit && a.fixed ? '📌 ' : ''}${twU(twName(a.person))}${o.edit && a.ok ? ' ✓' : ''}${a.from_time && a.to_time ? `<small class="tw-nb">${twL(twHm(a.from_time) + '–' + twHm(a.to_time))}</small>` : ''}</span>`; };
+    return `<span class="tw-tc-name${!o.edit && TW.me && a.person === TW.me.id ? ' me' : ''}${o.sel && o.sel === a.person ? ' sel' : ''}"${lv ? ` data-lv="${lv}"` : ''}${o.edit && a.id ? ` draggable="true" data-tw-row="${a.id}"` : ''}>${o.edit && a.fixed ? '📌 ' : ''}${twU(twName(a.person))}${o.edit && a.ok ? ' ✓' : ''}${a.from_time && a.to_time ? `<small class="tw-nb">${twL(twHm(a.from_time) + '–' + twHm(a.to_time))}</small>` : o.edit && twOtherOf(a.person, a.day) ? `<small class="tw-nb" title="שעות אחרות שסימנה">שעות אחרות ${twL(twHm(twOtherOf(a.person, a.day).from_time) + '–' + twHm(twOtherOf(a.person, a.day).to_time))}</small>` : ''}</span>`; };
   const names = (day, sh, need) => { const list = (by[twKey(day, sh)] || []).slice().sort((a, b) => twName(a.person).localeCompare(twName(b.person), 'he')), miss = Math.max(0, (need || 0) - list.length);
     return list.map(a => nm(a, day, sh)).join('') + (miss ? `<span class="tw-tc-miss">חסר ${miss}</span>` : ''); };
   const box = (day, sh) => o.edit ? ` data-tw-cell="${twKey(day, sh)}" tabindex="0" role="button" aria-label="${DOW_NAMES[dowOf(day)]} ${twShort(day)}, ${TW_SHIFT[sh]}: ${pEsc((by[twKey(day, sh)] || []).map(a => twName(a.person)).join(', ') || 'אין שיבוץ')}. עריכה"` : '';          // (screen readers hear the names too: the agents' review)
@@ -20304,7 +20331,7 @@ function twCellSheet(key){
       const lv = twLvlOf(a.person, day, shift), pr = pairOf(a.person, a), hrs = a.from_time && a.to_time ? twL(twHm(a.from_time) + '–' + twHm(a.to_time)) : '';
       if(editing === a.id) return `<div class="tw-ed-row editing"><span class="tw-ed-name">${twU(twName(a.person))}</span><span class="tw-ed-hrs"><select data-tw-hf aria-label="משעה">${times(a.from_time ? twHm(a.from_time) : hm(sp[0]))}</select><span>עד</span><select data-tw-ht aria-label="עד שעה">${times(a.to_time ? twHm(a.to_time) : hm(sp[1]))}</select></span>
         ${a.from_time ? `<span class="tw-ed-btns"><button type="button" class="btn ghost small" data-tw-hclear="${a.id}">חזרה לשעות המשמרת</button></span>` : ''}</div>`;
-      return `<div class="tw-ed-row"><span class="tw-ed-name">${twU(twName(a.person))}</span><em class="tw-ed-info">${[hrs, a.ok ? '<b class="tw-ed-okd">✓ אישרה</b>' : '', pr ? `⚠ ${twHandWord(pr)}` : ''].filter(Boolean).join(' · ')}</em>
+      return `<div class="tw-ed-row"><span class="tw-ed-name">${twU(twName(a.person))}</span><em class="tw-ed-info">${[hrs || (twOtherOf(a.person, day) ? `סימנה שעות אחרות ${twL(twHm(twOtherOf(a.person, day).from_time) + '–' + twHm(twOtherOf(a.person, day).to_time))}` : ''), a.ok ? '<b class="tw-ed-okd">✓ אישרה</b>' : '', pr ? `⚠ ${twHandWord(pr)}` : ''].filter(Boolean).join(' · ')}</em>
         <span class="tw-ed-btns">${a.ok ? `<button type="button" class="btn ghost small" data-tw-ok="${a.id}">ביטול האישור</button>` : lv === 'no' || lv === 'none' ? `<button type="button" class="btn ghost small" data-tw-ok="${a.id}" title="למשל אחרי שאישרה בוואטסאפ">סימון שאישרה</button>` : ''}
         <button type="button" class="btn ghost small" data-tw-hrs="${a.id}">שינוי שעות</button><button type="button" class="btn ghost small" data-tw-rep="${a.id}" aria-pressed="${replacing === a.id}">החלפה</button><button type="button" class="btn ghost small" data-tw-rm="${a.id}">הסרה</button></span></div>
         ${replacing === a.id ? list('data-tw-repto', `במקום ${pEsc(twName(a.person))}:`) : ''}`;
@@ -20641,10 +20668,10 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
   // the most is kept in every week, and a place beyond it stays empty (the builder may place by hand)
   let best = null;
   for(let round = 0; round < 150; round++){
-    const got = {}, load = {}, wload = {}, nights = {}, kinds = {};
-    people.forEach(p => { got[p.id] = []; load[p.id] = 0; wload[p.id] = [0, 0]; nights[p.id] = [0, 0]; kinds[p.id] = { M:0, A:0, N:0, W:0 }; });
+    const got = {}, load = {}, wload = {}, nights = {}, kinds = {}, kindsW = {};
+    people.forEach(p => { got[p.id] = []; load[p.id] = 0; wload[p.id] = [0, 0]; nights[p.id] = [0, 0]; kinds[p.id] = { M:0, A:0, N:0, W:0 }; kindsW[p.id] = [{ M:0, A:0, N:0, W:0 }, { M:0, A:0, N:0, W:0 }]; });
     const doubles = new Set();          // people with two nights in one of the weeks (two people in the two weeks)
-    const put = (pid, pl) => { got[pid].push(pl); load[pid] += pl.w; wload[pid][pl.week] += pl.w; kinds[pid][pl.shift]++; if(pl.shift === 'N'){ nights[pid][pl.week]++; if(nights[pid][pl.week] === 2) doubles.add(pid); } };
+    const put = (pid, pl) => { got[pid].push(pl); load[pid] += pl.w; wload[pid][pl.week] += pl.w; kinds[pid][pl.shift]++; kindsW[pid][pl.week][pl.shift]++; if(pl.shift === 'N'){ nights[pid][pl.week]++; if(nights[pid][pl.week] === 2) doubles.add(pid); } };
     pre.forEach(a => { if(got[a.person]) put(a.person, { day:a.day, i:di[a.day], k:di[a.day] + a.shift, shift:a.shift, w:slotW(a.day, a.shift), week:di[a.day] < 7 ? 0 : 1, a:a.a }); });
     // (Guy 26.11) nights: one a week for everybody who marked one, before anybody gets a second; a week without a night is made up
     // for by two nights in the next week (compensation: not counted in the two people of the turn)
@@ -20675,10 +20702,10 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
       if(wload[p.id][pl.week] + pl.w > p.per_week) return false;
       return free(p, pl) && nightOk(p, pl);
     };
-    const canMost = (p, pl) => !!(offer[p.id] && offer[p.id].has(pl.k)) && wload[p.id][pl.week] + pl.w <= twMost(p) && free(p, pl) && nightOk(p, pl);
+    const canMost = (p, pl) => !!(offer[p.id] && offer[p.id].has(pl.k)) && wload[p.id][pl.week] + pl.w <= twMostBuild(p) && free(p, pl) && nightOk(p, pl);
     // nobody below her least can take the place: somebody who opened it, up to her most in that week
     // (also a second night beyond the two people of the turn: an empty night is worse; the builder sees it in the report)
-    const canOver = (p, pl) => !!(offer[p.id] && offer[p.id].has(pl.k)) && wload[p.id][pl.week] + pl.w <= twMost(p) && free(p, pl) && (pl.shift !== 'N' || nights[p.id][pl.week] === 0 || (nights[p.id][pl.week] < 2 && !waiting(p.id, pl)));
+    const canOver = (p, pl) => !!(offer[p.id] && offer[p.id].has(pl.k)) && wload[p.id][pl.week] + pl.w <= twMostBuild(p) && free(p, pl) && (pl.shift !== 'N' || nights[p.id][pl.week] === 0 || (nights[p.id][pl.week] < 2 && !waiting(p.id, pl)));
     const closeOf = (p, pl) => got[p.id].some(g => pairOf(p.id, g, pl) === 'close');
     const score = (p, pl) => {
       let s = rnd() * 3;
@@ -20690,7 +20717,10 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
         s += -tot * 5 + owedN(p.id) * 3 + (p.per_week - 3) * 0.8;          // (the layers: fewest nights in the two weeks, the schedule before, the job)
       }
       s -= Math.abs(wload[p.id][pl.week] + pl.w - p.per_week) * 1.5;            // close to the weekly number
-      if(pl.shift === 'M' || pl.shift === 'A') s -= kinds[p.id][pl.shift] * 1.5;          // mornings and afternoons balanced
+      if(pl.shift === 'M' || pl.shift === 'A'){          // mornings and afternoons balanced, in her week and in the two weeks (Guy 2.12)
+        const o = pl.shift === 'M' ? 'A' : 'M';
+        s -= (kinds[p.id][pl.shift] - kinds[p.id][o]) * 2 + (kindsW[p.id][pl.week][pl.shift] - kindsW[p.id][pl.week][o]) * 3;
+      }
       if(closeOf(p, pl)) s -= 12;                                               // a close pair she agreed to: only when needed
       return s;
     };
@@ -20727,7 +20757,7 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
     }
     // repair: a place that nobody could take — somebody who opened it gives one of her shifts to another person who can take that one,
     // and takes the empty place instead (one move deep; the builder's own and the fixed placements never move)
-    const unput = (pid, pl) => { const i = got[pid].indexOf(pl); if(i < 0) return; got[pid].splice(i, 1); load[pid] -= pl.w; wload[pid][pl.week] -= pl.w; kinds[pid][pl.shift]--; if(pl.shift === 'N'){ nights[pid][pl.week]--; if(!nights[pid].some(n => n >= 2)) doubles.delete(pid); } };
+    const unput = (pid, pl) => { const i = got[pid].indexOf(pl); if(i < 0) return; got[pid].splice(i, 1); load[pid] -= pl.w; wload[pid][pl.week] -= pl.w; kinds[pid][pl.shift]--; kindsW[pid][pl.week][pl.shift]--; if(pl.shift === 'N'){ nights[pid][pl.week]--; if(!nights[pid].some(n => n >= 2)) doubles.delete(pid); } };
     for(let mi = missing.length - 1; mi >= 0; mi--){
       const pl = missing[mi]; let done = false;
       for(const p of firstYes(people.filter(x => offer[x.id] && offer[x.id].has(pl.k)), pl)){
@@ -20753,7 +20783,8 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
       cost += Math.max(0, quota(p) - load[p.id]) * 40;
       [0, 1].forEach(w => { cost += Math.abs(wload[p.id][w] - p.per_week) * 6; if(nights[p.id][w] === 0 && nightIn(p.id, w)) cost += 900; if(compIn(p.id, w) && nights[p.id][w] < 2) cost += 40; });
       if(doubles.has(p.id) && !(compIn(p.id, 0) || compIn(p.id, 1))) cost += 4 + (hist[p.id] || 0) * 6;
-      const d = Math.abs(kinds[p.id].M - kinds[p.id].A); if(d > 1) cost += (d - 1) * 4;
+      const d = Math.abs(kinds[p.id].M - kinds[p.id].A); if(d > 1) cost += (d - 1) * 6;
+      [0, 1].forEach(w => { const dw = Math.abs(kindsW[p.id][w].M - kindsW[p.id][w].A); if(dw > 1) cost += (dw - 1) * 4; });          // (each week too)
       // (the layers in the comparison of the tries: far from two nights in the two weeks, counting the schedule before; above all of them
       //  stay one night a week and no empty shift)
       if(nightIn(p.id, 0) || nightIn(p.id, 1)){ const t = nights[p.id][0] + nights[p.id][1], aim = 2 + Math.max(-1, Math.min(1, owedN(p.id))); cost += (t - aim) * (t - aim) * 12; }
@@ -20763,7 +20794,7 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
     if(best.cost === 0) break;
   }
   const lines = [];
-  const needAll = places.reduce((n, pl) => n + pl.w, 0) + pre.reduce((n, a) => n + slotW(a.day, a.shift), 0), haveAll = people.reduce((n, p) => n + twMost(p) * 2, 0);
+  const needAll = places.reduce((n, pl) => n + pl.w, 0) + pre.reduce((n, a) => n + slotW(a.day, a.shift), 0), haveAll = people.reduce((n, p) => n + twMostBuild(p) * 2, 0);
   if(haveAll < needAll) lines.push(`לפי מספר המשמרות של כל הצוות יש ${haveAll} משמרות בשבועיים, והסידור דורש ${needAll}. חסרות ${needAll - haveAll} גם כשכולן פנויות.`);
   const miss = {};
   best.missing.forEach(pl => { miss[pl.k] = miss[pl.k] || { pl, n:0 }; miss[pl.k].n++; });
@@ -20783,6 +20814,8 @@ function twSolve({ start, people, options, fixed, hand, seed, hist, comp, owed }
 
 // the most shifts a week: her own, or the same as the least (scheduling-v92.sql; a database without it has only one number)
 const twMost = p => Math.max(p.per_week, p.per_week_max || 0);
+// in the build (Guy 2.12): a real range keeps its most; the same least and most (or one number) may take up to one more shift a week
+const twMostBuild = p => p.per_week_max && p.per_week_max > p.per_week ? p.per_week_max : Math.min(7, p.per_week + 1);
 const twHasMost = () => TW.people.some(p => 'per_week_max' in p);
 const twPwOpts = (from, cur) => [1, 2, 3, 4, 5, 6, 7].filter(n => n >= from).map(n => `<option${n === cur ? ' selected' : ''}>${n}</option>`).join('');
 // "+ טווח" opens the second number; the same two numbers look like one (Guy 24.11)
