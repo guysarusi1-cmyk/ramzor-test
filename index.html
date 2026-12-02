@@ -4239,6 +4239,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 .confirm-two .confirm-sub{ font-size:13px; font-weight:500; opacity:.8; }
 .confirm-actions:has(.confirm-two){ flex-direction:column-reverse; align-items:stretch; }
 .confirm-actions:has(.confirm-two) .btn{ width:100%; white-space:nowrap; font-size:17px; }
+.jm-num-ship img{ border-radius:8px; object-fit:contain; max-width:52px; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -14908,6 +14909,7 @@ if(mercuryOn()){
 // the ships: 15, numbers fixed (01–15) also when some are taken; a ship chosen by one child is not offered to another
 const JM_SHIPS = Array.from({ length:15 }, (_, i) => 'spacecraft-' + String(i + 1).padStart(2, '0'));
 const jmShipImg = s => 'boards/journey/ships/ship' + s.slice(-2) + '_256.webp';
+const jmShipSm = s => 'boards/journey/ships-sm/ship' + s.slice(-2) + '_96.webp';          // (a tiny picture with every number on the phone, Guy 2.12)
 const jmShipNum = s => JM_SHIPS.indexOf(s) + 1;
 
 // ---- the phone and the screen: a command that the screen confirms (else "המסך לא מגיב — נסו שוב")
@@ -14976,7 +14978,7 @@ async function jmPickShip(child){
   return new Promise(resolve => {
     let done = false; const end = v => { if(done) return; done = true; resolve(v); };
     const sh = portalSheet(`<h2>בחירת חללית · ${escapeHtml(displayName(child))}</h2><div class="pnote" id="jm-sh-msg">פותחים את הקטלוג במסך הילדים...</div>
-      <div class="jm-nums" id="jm-sh-nums" hidden>${JM_SHIPS.map((s, i) => taken.has(s) || !full.has(s) ? '' : `<button type="button" class="jm-num" data-jm-s="${s}"><b>${i + 1}</b></button>`).join('')}</div>
+      <div class="jm-nums" id="jm-sh-nums" hidden>${JM_SHIPS.map((s, i) => taken.has(s) || !full.has(s) ? '' : `<button type="button" class="jm-num jm-num-ship" data-jm-s="${s}"><img src="${jmShipSm(s)}" alt="" loading="lazy" decoding="async"><b>${i + 1}</b></button>`).join('')}</div>
       <div class="confirm-actions" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ghost" id="jm-sh-retry" hidden>נסו שוב</button><button type="button" class="btn ghost" id="jm-sh-later">נבחר אחר כך</button></div>`);
     const msg = sh.querySelector('#jm-sh-msg'), nums = sh.querySelector('#jm-sh-nums'), retry = sh.querySelector('#jm-sh-retry');
     const open = async () => { retry.hidden = true; msg.textContent = 'פותחים את הקטלוג במסך הילדים...';
