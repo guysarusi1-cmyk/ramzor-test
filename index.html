@@ -4234,6 +4234,7 @@ body.product-shibutz .toast-undo.toast-long > span{ flex:1 1 auto; min-width:0; 
 
 .kq-order-choice{ display:flex; flex-direction:column; gap:10px; padding:22px 16px; }
 .kq-order-choice h2{ text-align:center; font-size:17px; margin:0 0 8px; }
+.kq-order-on #kq-revoke-bonus-btn, .kq-order-on #kq-bonus-today{ display:none !important; }
 /* "משימות משתנות" (Guy 2026-11-18; 14zr-varying-tasks.js) */
 .mx-home #apphome-vt{ outline:2px solid var(--p-yes, #4f9a55); outline-offset:-2px; }
 .vt-badge{ position:absolute; top:10px; inset-inline-start:10px; font-size:13px; font-weight:800; color:#fff; background:#3f8a46; border-radius:14px; padding:3px 9px; }
@@ -22067,6 +22068,11 @@ document.getElementById('hub-kids-btn').addEventListener('click', async ()=>{
 });
 document.getElementById('kq-give-star-btn').addEventListener('click', ()=>{ if(mercuryOn()) return kqOrderChoice(); kqOrigin = null; kidsQuickShowChildPicker('star'); });
 if(mercuryOn()){ const t = document.querySelector('#kq-give-star-btn .pc-title'); if(t) t.textContent = '⭐ כוכבי הסדר'; const u = document.querySelector('#kq-give-star-btn .pc-sub'); if(u) u.textContent = 'הענקה או גריעה.'; }
+if(mercuryOn()){          // (Guy 2.12: כוכבי הסדר under the yellow light; the bonus buttons there go away — the kids' screen keeps showing the bonuses)
+  const star = document.getElementById('kq-give-star-btn'), rev = document.getElementById('kq-revoke-bonus-btn');
+  if(star && rev){ rev.parentNode.insertBefore(star, rev); document.getElementById('view-kids-quick').classList.add('kq-order-on'); }
+  const hint = document.querySelector('#kids-quick-pick-color .project-hint'); if(hint) hint.textContent = 'המסע מתרגל מיומנות שהגדרנו מראש, והמקדש שלי מחזק כוח פנימי שהילד/ה הפגינ/ה.';
+}
 document.getElementById('kq-moon-journey-btn').addEventListener('click', ()=>{ kqOrigin = null; kidsQuickShowChildPicker('moon'); });
 document.getElementById('kq-brick-btn').addEventListener('click', ()=>{ kqOrigin = null; kidsQuickShowChildPicker('brick'); });
 if(!mercuryOn()) document.getElementById('kq-observe-btn').style.display = 'none';          // (Mercury is on the test site only)
