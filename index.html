@@ -4774,6 +4774,12 @@ const staffPasswordOn = () => APP_ENV === 'test' && !!window.__staffPasswordOn;
 // The kids' screen code (no staff password) is not part of this: it is on everywhere.
 const liveCut = () => APP_ENV !== 'test' || !!window.__asLive;          // (what the coming live version leaves out; &aslive shows it on the test site)
 const mercuryOn = () => APP_ENV === 'test';          // (set by the test-only checks and demo, which are not in the live build)
+// (4.12.2026) Parts that go live BEFORE the therapy side, on the secure site: the space journey and the order stars. The secure site's own
+// first file (00-secure.js) says which parts are on there; on this first site there is no such file, so they follow mercuryOn as before.
+const mxPartOn = k => !!(window.__secOn && window.__secOn[k]);
+const journeyOn = () => mercuryOn() || mxPartOn('journey');
+const orderStarsOn = () => mercuryOn() || mxPartOn('stars');
+const chatsOff = () => mxPartOn('noChats');          // (the conversations live in the therapy database; hidden where that database is not there yet)
 const SUPABASE_URL = 'https://anxisgqhaxhbfffmtcrc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFueGlzZ3FoYXhoYmZmZm10Y3JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5NjIyMDMsImV4cCI6MjEwNjUzODIwM30.G9SlMmctJ2wJtho3_93KT7E-hAzH0u3QPNgY4sYlusY';
 const STAFF_EMAIL = 'staff@merkaz-cherum.local';
@@ -6225,7 +6231,7 @@ async function renderMoonPanel(containerId){
   const child = roster.find(c=>c.id===selectedStaffChild);
   const state = await getChildState(selectedStaffChild);
   const fb = document.getElementById(containerId);
-  if(typeof journeyPanel === 'function' && mercuryOn() && await journeyPanel(child, fb, containerId)) return;          // (Mercury: the new journey by skills, 14y-journey.js; a child placed there or new)
+  if(typeof journeyPanel === 'function' && journeyOn() && await journeyPanel(child, fb, containerId)) return;          // (Mercury: the new journey by skills, 14y-journey.js; a child placed there or new)
   const inStage2 = (state.moonSteps || 0) >= 7;
   const stage2Done = (state.mercurySteps || 0) >= 7;
 
@@ -7389,7 +7395,7 @@ function celebrateFeedbackEvent(ev){
   if(!document.getElementById('view-display').classList.contains('active')) return;
   const type = ev.type, childId = ev.child_id;
   const child = roster.find(c => c.id === childId);
-  if(type === 'moon' || type === 'mercury' || (type === 'journey' && !mercuryOn())) return;          // (the old Mercury boards are off for now: Guy 2026-11-08; the new journey's map: TEST, 26.11)
+  if(type === 'moon' || type === 'mercury' || (type === 'journey' && !journeyOn())) return;          // (the old Mercury boards are off for now: Guy 2026-11-08; the new journey's map: TEST, 26.11)
   if(typeof tvdOff === 'function' && tvdOff('celebration')) return;          // (the admin hid the celebrations; the boards show the news in their turn)
   if(type === 'journey'){ if(child && typeof journeyCelebrate === 'function') journeyCelebrate(ev, child); return; }          // (Mercury: a step of the new journey)
   if(!(type in EVENT_TYPE_SLIDE) || type === 'bonus' || !child) return;
@@ -9787,10 +9793,10 @@ function srvTabs(me){
   if(portalAsCoord(me)){
     const all = [['schedule', 'סידור'], ['submissions', 'הגשות'], ['swaps', 'החלפות'], ['vacations', 'חופשות'], ['diary', 'יומן הילדים'], ['chats', 'שיחות'], ['settings', 'הגדרות']].concat(me.admin ? [['admin', 'ניהול']] : []);
     const phone = (() => { try { return matchMedia('(max-width:700px)').matches; } catch(e){ return false; } })();
-    const kept = all.filter(t => t[0] !== 'diary' || !liveCut());          // (the children's diary is not part of the coming live version)
+    const kept = all.filter(t => (t[0] !== 'diary' || !liveCut()) && (t[0] !== 'chats' || !chatsOff()));          // (the children's diary is not part of the coming live version)
     return phone && !me.admin ? kept.filter(t => ['schedule', 'submissions', 'swaps'].includes(t[0])) : kept;          // (on a phone: סידור, הגשות, החלפות only; the on-call screen is a card of the first screen — the rest on the computer: Guy 2026-11-03)
   }          // (the admin: one more tab, 14s-portal-admin.js)
-  if(me.role === 'manager') return MGR_TABS.filter(t => t[0] !== 'kids' || !liveCut());          // (the manager of the framework: 14zn)
+  if(me.role === 'manager') return MGR_TABS.filter(t => (t[0] !== 'kids' || !liveCut()) && (t[0] !== 'chats' || !chatsOff()));          // (the manager of the framework: 14zn)
   if(me.role === 'instructor' && srv.profile && srv.profile.manual_only) return [['schedule', 'הסידור'], ['open', 'משמרות חסרות'], ['swaps', 'החלפות וחופשות'], ['inbox', 'הודעות']];          // (not scheduled automatically: she places herself where somebody is missing)
   if(me.role === 'instructor') return [['schedule', 'הסידור'], ['prefs', 'העדפות'], ['swaps', 'החלפות וחופשות'], ['inbox', 'הודעות']];          // (swaps and the vacation in one tab: Guy 2026-11-03)
   if(me.role === 'service') return [['schedule', 'הסידור'], ['avail', 'זמינות'], ['swaps', 'החלפות וחופשות'], ['inbox', 'הודעות']];          // (swaps: only among the service girls)
@@ -14777,7 +14783,7 @@ const JM_FACE_W = 84;          // (a face's size on the map picture, when there 
 let CHILD_ANIMAL = {};          // child id -> animal (from child_journeys; the kids' screen from tv_journeys)
 let jmRows = [];
 
-if(mercuryOn()){
+if(journeyOn()){
   // the animal is the child's figure everywhere on the kids' screen (Guy 26.11: "בכל מקום")
   JM_ANIMALS.forEach(a => { CHARACTERS['an:' + a] = { src:jmFace(a), ring:'#e2aa42', label:a }; });
   const charOld = characterFor;
@@ -14989,7 +14995,7 @@ async function jmPickAnimal(child, j){
 // ---- wiring (only where the new journey is on)
 // (the board 13 is added by 14y-journey.js once the other boards are there; it is taken over here when it exists)
 function jmWire(){ const b = typeof SLIDES !== 'undefined' && SLIDES.find(x => x.id === 13); if(b && b.render !== jmRenderBoard){ b.render = jmRenderBoard; b.label = 'המסע בחלל'; } }
-if(mercuryOn()){
+if(journeyOn()){
   // the board of the journey is the map now; the old boards of the moon and the word planet go away (Guy 26.11)
   const refreshBefore = refreshJourneyBoards;
   refreshJourneyBoards = async function(){ await refreshBefore(); jmWire(); SLIDES[6].hidden = true; SLIDES[7].hidden = true; try { await jmLoad(); const b = SLIDES.find(x => x.id === 13); if(b) b.hidden = !jmClimbers().length; } catch(e){} };
@@ -15063,7 +15069,7 @@ async function jmBoard(child, ship){
   finally { await jmDrop(); jmCurtain(false); jmOverNight(false); if(typeof tvRelease === 'function') tvRelease(); const s = document.getElementById('slide-13'); if(s && s.classList.contains('active')) jmRenderBoard(); }
 }
 
-if(mercuryOn()){
+if(journeyOn()){
   // a step waits for an open catalog and shows also over the night screen
   const stepBefore = jmStep;
   jmStep = async function(child, step){ await jmWaitFree(); jmOverNight(true); try { await stepBefore(child, step); } finally { jmOverNight(false); } };
@@ -15142,18 +15148,18 @@ async function jmPanel(child, fb, containerId){
   on('#jm-step', () => give(false)); on('#jm-yest', () => give(true));
   return true;
 }
-if(mercuryOn() && typeof journeyPanel === 'function') journeyPanel = jmPanel;
+if(journeyOn() && typeof journeyPanel === 'function') journeyPanel = jmPanel;
 // (Guy 27–29.11: at the opening of the pilot everybody starts at the bottom of the mountain, also a child who walked the old journey)
-if(mercuryOn() && typeof journeyOf === 'function'){
+if(journeyOn() && typeof journeyOf === 'function'){
   journeyOf = async function(childId){
     const r = await sb.from('child_journeys').select('*').eq('child_id', childId).maybeSingle();
     if(r.error) return null;
     return r.data || journeyDefault(childId);
   };
 }
-if(mercuryOn() && !(typeof IS_TV_PREVIEW !== 'undefined' && IS_TV_PREVIEW)) setInterval(() => { const v = document.getElementById('view-display'); if(v && v.classList.contains('active')) jmLoad().then(jmPreload); }, 3 * 60e3);          // (the screen keeps the next clips ready)
+if(journeyOn() && !(typeof IS_TV_PREVIEW !== 'undefined' && IS_TV_PREVIEW)) setInterval(() => { const v = document.getElementById('view-display'); if(v && v.classList.contains('active')) jmLoad().then(jmPreload); }, 3 * 60e3);          // (the screen keeps the next clips ready)
 // (Guy 1.12) on the mountain board the board's title is not shown: the mountain covered part of it
-if(mercuryOn()){
+if(journeyOn()){
   const jmLabel = () => { const l = document.getElementById('slide-label'); if(l) l.style.visibility = carouselIndex === 13 ? 'hidden' : ''; };
   const showBefore = showSlide; showSlide = async function(i){ const r = showBefore(i); jmLabel(); return r; };
   const interruptBefore = interruptToSlide; interruptToSlide = async function(i, f, h){ const r = interruptBefore(i, f, h); jmLabel(); return r; };
@@ -15171,7 +15177,7 @@ async function orderStar(childId, delta){
   toast(`ירד כוכב סדר ל${displayName(child)} — נשארו ${r.after.stars}`);
   return true;
 }
-if(mercuryOn()){
+if(orderStarsOn()){
   const last = YELLOW_STEPS.length - 1;
   if(YELLOW_STEPS[last] && YELLOW_STEPS[last].revoke) YELLOW_STEPS[last] = { name:'גריעת כוכב סדר', action:'לומר לילד/ה שיורד כוכב סדר.', orderStar:true, cards:[] };
   if(typeof GOLD !== 'undefined' && GOLD.stars) GOLD.stars.title = 'כוכבי הסדר';
@@ -15314,7 +15320,7 @@ async function renderJourneyBoard(){
       <span class="tvj-track">${Array.from({ length:len }, (_, i) => `<i class="${i < r.step ? 'on' : ''}"></i>`).join('')}</span>
       <span class="tvj-goal">${r.stage === 'climb' ? '⛰️' : (planets[r.planet] || {}).art === 'moon' ? '🌙' : '🪐'}</span></div>`; }).join('')}</div>` : '';
 }
-if(mercuryOn() && typeof SLIDES !== 'undefined' && SLIDES.length === 13){
+if(journeyOn() && typeof SLIDES !== 'undefined' && SLIDES.length === 13){
   SLIDES.push({ id:13, label:'המסע בחלל', render: renderJourneyBoard, hidden:true });
   const before = refreshJourneyBoards;
   refreshJourneyBoards = async function(){ await before(); try { SLIDES[13].hidden = !(await journeyTvRows()).length; } catch(e){} };
@@ -18117,7 +18123,7 @@ const ocAllowed = () => typeof portalServerOn !== 'undefined' && portalServerOn 
 const ocPhone = () => { try { return matchMedia('(max-width:700px)').matches; } catch(e){ return false; } };
 // its own screen, a card of the first screen beside the portals, not inside any of them (Guy 2026-11-04)
 // the social workers' conversations: a card of their own, so that they do not hang on the therapy portal, which is not part of the coming live version (Guy 2026-11-04)
-const chatsOwnScreen = () => typeof portalServerOn !== 'undefined' && portalServerOn && !portalUi.viewAs && !!(srv.profile && (srv.profile.therapist || srv.profile.kind === 'therapist')) && !(srv.meRow && (['coordinator', 'manager'].includes(srv.meRow.role) || srv.meRow.admin));
+const chatsOwnScreen = () => !chatsOff() && typeof portalServerOn !== 'undefined' && portalServerOn && !portalUi.viewAs && !!(srv.profile && (srv.profile.therapist || srv.profile.kind === 'therapist')) && !(srv.meRow && (['coordinator', 'manager'].includes(srv.meRow.role) || srv.meRow.admin));
 function showChatsScreen(){
   document.body.classList.remove('leopard-bg');
   portalActivateView('view-chats');
@@ -22269,7 +22275,7 @@ const KIDS_QUICK_TITLES = {
   yellow: 'בחרו ילד/ה — רמזור צהוב',
   observe: 'בחרו ילד/ה — תצפית לאיש/אשת הטיפול',
 };
-if(mercuryOn()){ KIDS_QUICK_TITLES.star = 'בחרו ילד/ה — הענקת כוכב סדר'; KIDS_QUICK_TITLES.star_minus = 'בחרו ילד/ה — גריעת כוכב סדר'; }
+if(orderStarsOn()){ KIDS_QUICK_TITLES.star = 'בחרו ילד/ה — הענקת כוכב סדר'; KIDS_QUICK_TITLES.star_minus = 'בחרו ילד/ה — גריעת כוכב סדר'; }
 
 function kidsQuickShowColorPicker(){
   document.getElementById('kids-quick-pick-color').style.display = 'block';
@@ -22340,9 +22346,9 @@ document.getElementById('hub-kids-btn').addEventListener('click', async ()=>{
   document.getElementById('view-kids-quick').classList.add('active');
   kidsQuickShowColorPicker();
 });
-document.getElementById('kq-give-star-btn').addEventListener('click', ()=>{ if(mercuryOn()) return kqOrderChoice(); kqOrigin = null; kidsQuickShowChildPicker('star'); });
-if(mercuryOn()){ const t = document.querySelector('#kq-give-star-btn .pc-title'); if(t) t.textContent = '⭐ כוכבי הסדר'; const u = document.querySelector('#kq-give-star-btn .pc-sub'); if(u) u.textContent = 'הענקה או גריעה.'; }
-if(mercuryOn()){          // (Guy 2.12: כוכבי הסדר under the yellow light; the bonus buttons there go away — the kids' screen keeps showing the bonuses)
+document.getElementById('kq-give-star-btn').addEventListener('click', ()=>{ if(orderStarsOn()) return kqOrderChoice(); kqOrigin = null; kidsQuickShowChildPicker('star'); });
+if(orderStarsOn()){ const t = document.querySelector('#kq-give-star-btn .pc-title'); if(t) t.textContent = '⭐ כוכבי הסדר'; const u = document.querySelector('#kq-give-star-btn .pc-sub'); if(u) u.textContent = 'הענקה או גריעה.'; }
+if(orderStarsOn()){          // (Guy 2.12: כוכבי הסדר under the yellow light; the bonus buttons there go away — the kids' screen keeps showing the bonuses)
   const star = document.getElementById('kq-give-star-btn'), rev = document.getElementById('kq-revoke-bonus-btn');
   if(star && rev){ rev.parentNode.insertBefore(star, rev); document.getElementById('view-kids-quick').classList.add('kq-order-on'); }
   const hint = document.querySelector('#kids-quick-pick-color .project-hint'); if(hint) hint.textContent = 'המסע מתרגל מיומנות שהגדרנו מראש, והמקדש שלי מחזק כוח פנימי שהילד/ה הפגינ/ה.';
@@ -22356,7 +22362,7 @@ document.getElementById('gold-give-star-btn').addEventListener('click', ()=> ope
 document.getElementById('gold-moon-journey-btn').addEventListener('click', ()=> openKidsQuickFrom('kq-moon-journey-btn', 'gold'));
 document.getElementById('gold-brick-btn').addEventListener('click', ()=> openKidsQuickFrom('kq-brick-btn', 'gold'));
 document.getElementById('kids-quick-back-to-color').addEventListener('click', ()=>{
-  if((kidsQuickMode === 'star' || kidsQuickMode === 'star_minus') && mercuryOn()){ kqOrderChoice(kqOrigin); return; }          // (back to the take away / give choice)
+  if((kidsQuickMode === 'star' || kidsQuickMode === 'star_minus') && orderStarsOn()){ kqOrderChoice(kqOrigin); return; }          // (back to the take away / give choice)
   if(kidsQuickMode === 'yellow' && kqOrigin === 'protocol'){
     kqOrigin = null;
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
