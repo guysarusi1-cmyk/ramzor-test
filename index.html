@@ -19301,7 +19301,9 @@ const TVD_GROUPS = [
   ]]
 ];
 const TVD_SLIDE = { 3:'bonuses', 5:'stars', 14:'duties', 10:'timetable', 9:'shifts', 12:'birthdays', 8:'walls' };
-const TVD_GONE = [6, 7, 13];          // (the old Mercury boards: off for now, Guy 2026-11-08)
+const TVD_GONE = [6, 7];          // (the old Mercury boards of the moon and the word planet: off, Guy 2026-11-08. Board 13 was here too, and since 26.11 it is the
+                                  // new map of the space journey: it stayed switched off in the round by mistake - Yigal's check, 3.12.2026. It is hidden by its own
+                                  // rule, when no child is on the way; on live there is no board 13 at all until the journey goes up)
 const TVD_PARENT = {};
 TVD_GROUPS.forEach(([, items]) => items.forEach(([k, , parts]) => (parts || []).forEach(([p]) => { TVD_PARENT[p] = k; })));
 
@@ -19878,6 +19880,9 @@ function twHoursInput(options, others){
   return { options:full, parts };
 }
 // how much a person opened against the least that is asked, over the two weeks (the weekend shift counts one: Guy 19.11)
+// the one line of the hand-in: how many she marked, out of her target (twice her weekly shifts; Guy 3.12.2026: the rule was not seen
+// by the worker at all since the "כדאי לפתוח" lines were taken off on 24.11). No colour, nothing is blocked. No target = no "מתוך"
+const twMarkedWord = c => (c.have === 1 ? 'סומנה משמרת אחת' : `סומנו ${c.have}`) + (c.need ? ` מתוך ${c.need}` : c.have === 1 ? '' : ' משמרות');
 function twCount(person){
   const days = twDays(TW.period), fixedW = [0, 0], kinds = { M:0, A:0, N:0, W:0 }, list = [];
   days.forEach(day => twSlots(day).forEach(sl => { if(twIsFixed(person.id, day, sl.shift)) fixedW[twWeekOf(TW.period, day)] += sl.w; }));
@@ -19951,7 +19956,7 @@ function twCanMark(person){ return twFillOk() || (!!TW.me && person.id === TW.me
 // (Guy 24.11, in the pilot meeting: "בלי האדום ההיסטרי"): plain words, said inside the one header line
 function twDeadlineText(){
   const p = twPeriodRow(); if(!p || p.status !== 'open' || !p.deadline) return '';
-  const d = new Date(p.deadline); if(d <= new Date()) return twHandIn(p) ? 'אפשר להגיש עד שהסידור נבנה' : '';
+  const d = new Date(p.deadline); if(d <= new Date()) return '';          // (Guy 3.12.2026: after the date no text at all, better than "אפשר להגיש עד שהסידור נבנה"; she may still mark until the build)
   const day = DOW_NAMES[d.getDay()], dm = d.getDate() + '/' + (d.getMonth() + 1), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   // closing in the small hours (Guy 20.11: "למחרת בבוקר 5 בבוקר"): said as the end of the day before, so nobody thinks of the wrong day
   if(d.getHours() < 6){ const e = new Date(d.getTime() - 86400000);
@@ -20045,7 +20050,7 @@ function twMineHtml(){
   const views = `<div class="tw-pview">${seg('data-tw-view', [['rows', 'שורות'], ['cal', 'יומן']], TW.cal ? 'cal' : 'rows')}
     ${TW.cal ? '' : `<span class="tw-wkseg">${seg('data-tw-wk', [['0', 'שבוע 1'], ['1', 'שבוע 2']], String(TW.week))}</span>`}</div>`;
   return `${pick}
-    <div class="tw-phead tw-pline"><div><b>${c.have === 1 ? 'סומנה משמרת אחת' : `סומנו ${c.have} משמרות`}</b>${subW}${dl ? `<span>${dl}</span>` : ''}</div>${can ? `<span class="tw-save" role="status" aria-live="polite">${TW.saving ? 'שומר...' : TW.saved ? 'נשמר ✓' : ''}</span>` : ''}</div>
+    <div class="tw-phead tw-pline"><div><b>${twMarkedWord(c)}</b>${subW}${dl ? `<span>${dl}</span>` : ''}</div>${can ? `<span class="tw-save" role="status" aria-live="polite">${TW.saving ? 'שומר...' : TW.saved ? 'נשמר ✓' : ''}</span>` : ''}</div>
     ${state}
     ${help}
     ${views}
@@ -20202,7 +20207,7 @@ function twBeforeSubmit(person){
 function twSubmitSheet(person, warn){
   const c = twCount(person), sub = TW.subs.find(s => s.person === person.id);
   const sh = twSheet(`<h2>הגשת ההעדפות</h2>
-    <div class="pnote">${c.have === 1 ? 'סומנה משמרת אחת' : `סומנו ${c.have} משמרות`}</div>${warn || ''}
+    <div class="pnote">${twMarkedWord(c)}</div>${warn || ''}
     <label class="tw-note-l">הערה למי שבונה את הסידור (לא חובה)<textarea id="tw-note" rows="3" maxlength="300">${pEsc((sub && sub.note) || '')}</textarea></label><div class="pnote tw-privacy">${twT('privacy')}</div>
     <div class="confirm-actions"><button type="button" class="btn" id="tw-submit-go">הגשה</button><button type="button" class="btn ghost" data-tw-close>חזרה</button></div>`);
   const go = sh.querySelector('#tw-submit-go');
@@ -20327,7 +20332,7 @@ function twTeamCalHtml(){
   return `${seg}${TW.me ? '<div class="pnote tw-ask-hint">לחיצה על השם שלך: בקשת החלפה</div>' : ''}${nav}${twWeekGrid(Array.from({ length:7 }, (x, i) => addDays(weeks[wi], i)), by, { ask:true })}`;
 }
 // one of the staff in "הסידור": when two weeks are open for hand-in, a line and the way to them
-const twDeadlineOpenHtml = () => { if(!TW.me) return ''; const o = TW.periods.filter(twHandIn).sort((a, b) => a.start < b.start ? -1 : 1)[0]; return o ? `<div class="pnote tw-open-line">ההגשה לשבועיים ${twL(twPeriodLabel(o.start))} פתוחה.</div><div class="tw-actions"><button type="button" class="btn ghost" data-tw-tab="mine">להעדפות שלי</button></div>` : ''; };
+const twDeadlineOpenHtml = () => { if(!TW.me) return ''; const o = TW.periods.filter(p => twHandIn(p) && (!p.deadline || new Date(p.deadline) > new Date())).sort(          /* (the line is shown until the date only, as it was: Guy 3.12.2026) */ (a, b) => a.start < b.start ? -1 : 1)[0]; return o ? `<div class="pnote tw-open-line">ההגשה לשבועיים ${twL(twPeriodLabel(o.start))} פתוחה.</div><div class="tw-actions"><button type="button" class="btn ghost" data-tw-tab="mine">להעדפות שלי</button></div>` : ''; };
 function twTeamCalWire(box){
   box.querySelectorAll('[data-tw-tcv]').forEach(b => b.addEventListener('click', () => { TW.teamView = b.dataset.twTcv; twRender(); }));
   box.querySelectorAll('[data-tw-tcw]').forEach(b => b.addEventListener('click', () => { TW.teamWk = Number(b.dataset.twTcw); twRender(); }));
