@@ -4206,6 +4206,12 @@ body.product-shibutz .tw-whole-ask, #view-tw .tw-whole-ask, .tw-sheet .tw-whole-
 .tw-sheet .tw-whole-ask .btn.on{ border-width:2px; border-color:currentColor; }
 #view-tw .tw-whole{ display:block; margin-top:4px; } #view-tw .tw-whole .tw-whole-btn{ min-height:30px; padding:2px 10px; margin-inline-start:6px; }
 .tw-sheet .tw-part-tag{ margin-inline-start:6px; font-size:11px; opacity:.9; }
+/* her other hours inside the day itself, the calendar view of the hand-in: a row under the night (Guy 3.12.2026) */
+#view-tw .tw-pref.mini.tw-cal-oth{ min-height:40px; border:1px solid var(--p-text, var(--text)); background:transparent; color:var(--p-text, var(--text)); }
+#view-tw div.tw-pref.mini.tw-cal-oth{ cursor:default; }
+#view-tw .tw-co-h{ display:flex; flex-direction:column; align-items:center; font-size:11px; font-weight:700; line-height:1.2; white-space:nowrap; }
+#view-tw .tw-co-h i{ font-style:normal; }
+@media (min-width:700px){ #view-tw .tw-co-h{ flex-direction:row; font-size:14px; } }
 /* ---------- the mountain map of the space journey on the kids' screen, and the animals' catalog (Guy 26.11.2026; TEST) ---------- */
 .tv-journey .jm{ position:relative; height:100%; max-height:100%; width:auto; max-width:100%; aspect-ratio:1672 / 941; margin:0 auto; overflow:hidden; border-radius:18px; }          /* (as big as the board allows, the whole mountain: Guy 1.12) */
 .tv-journey .jm-cam{ position:absolute; inset:0; transition:transform .5s cubic-bezier(.4,0,.2,1); will-change:transform; }
@@ -9060,7 +9066,7 @@ function hoursEffects(date, prefs){
     const day = `${DOW_NAMES[dowOf(date)]} ${parseIso(date).getDate()}/${parseIso(date).getMonth() + 1}`, word = s.label;
     if(!part){ if(!ask) out.push({ key, short:'השעות שכתבת לא מגיעות למשמרת', text:`${day}: ב${word} לא ישבצו אותך, כי השעות שכתבת לא מגיעות למשמרת הזו.` }); return; }
     const rng = `\u2066${hh(part[0])}–${hh(part[1])}\u2069`;          // (the hours read left to right inside the Hebrew line: 09:00–13:00, never turned round)
-    const more = ask ? { part, full:[a0, b0], title:`ביום ${day} סימנת גם ${word}` } : {};
+    const more = ask ? { part, full:[a0, b0] } : {};
     out.push(Object.assign(ask && (prefs.whole || {})[key] ? { key, whole:true, short:'כל המשמרת', text:`${day}: ב${word} אפשר לשבץ אותך בכל המשמרת.` }
       : { key, short:`רק ${rng}`, text:`${day}: ב${word} ישבצו אותך רק ${rng}, לפי השעות שכתבת.` }, more));
   });
@@ -9072,9 +9078,10 @@ function hoursAskWhole(x, cur){          // (cur: her answer so far, lit when sh
     let done = false; const end = v => { if(done) return; done = true; sh.close(); resolve(v); };
     const hh = h => (h >= 24 ? String(h - 24) : String(h)).padStart(2, '0') + ':00', [a, b] = x.part, [a0, b0] = x.full;
     const sub = a > a0 && b < b0 ? `לא לפני ${hh(a)} ולא אחרי ${hh(b)}` : a > a0 ? `לא לשבץ אותי לפני ${hh(a)}` : `לא לשבץ אותי אחרי ${hh(b)}`;
-    const sh = portalSheet(`<h2>${pEsc(x.title)}</h2><div class="pnote">השעות שכתבת הן רק חלק מהמשמרת.</div>
-      <div class="hrs-ask"><button type="button" class="btn ghost${cur === true ? ' on' : ''}" data-hw="1"><b>כל המשמרת</b><small>אפשר לשבץ אותי <bdi dir="ltr">${hh(a0)}–${hh(b0)}</bdi></small></button>
-      <button type="button" class="btn ghost${cur === false ? ' on' : ''}" data-hw="0"><b>רק <bdi dir="ltr">${hh(a)}–${hh(b)}</bdi></b><small>${sub}</small></button></div>`);
+    // (the words are Guy's, 3.12.2026: the first wording, "ביום שלישי סימנת גם צהריים" / "כל המשמרת" / "רק 14:00–18:00", confused)
+    const sh = portalSheet(`<h2>סימנת גם משמרת מלאה וגם שעות אחרות</h2><div class="pnote">איך להתייחס לזה?</div>
+      <div class="hrs-ask"><button type="button" class="btn ghost${cur === true ? ' on' : ''}" data-hw="1"><b>אפשר לשבץ אותי בכל המשמרת</b><small><bdi dir="ltr">${hh(a0)}–${hh(b0)}</bdi></small></button>
+      <button type="button" class="btn ghost${cur === false ? ' on' : ''}" data-hw="0"><b>שבצו אותי רק ב-<bdi dir="ltr">${hh(a)}–${hh(b)}</bdi></b><small>${sub}</small></button></div>`);
     sh.classList.add('hrs-ask-sheet');
     sh.querySelectorAll('[data-hw]').forEach(btn => btn.addEventListener('click', () => end(btn.dataset.hw === '1')));
     sh.addEventListener('click', e => { if(e.target === sh) end(null); });
@@ -14006,6 +14013,7 @@ Object.assign(AR, {
   'אפשר גם אחרי חצות, עד 08:00 בבוקר שלמחרת':'يمكن أيضًا بعد منتصف الليل، حتى الساعة 08:00 صباح اليوم التالي',
   'אפשר לסיים עד 08:00 בבוקר שלמחרת':'يمكن الإنهاء حتى الساعة 08:00 صباح اليوم التالي',
   'שעות אחרות וגם משמרת באותו יום':'ساعات أخرى ومناوبة في نفس اليوم',
+  'סימנת גם משמרת מלאה וגם שעות אחרות':'اخترتم مناوبة كاملة وأيضًا ساعات أخرى', 'איך להתייחס לזה?':'كيف نتعامل مع ذلك؟', 'אפשר לשבץ אותי בכל המשמרת':'يمكن تعييني في كامل المناوبة', 'שבצו אותי רק ב-':'عيّنوني فقط في الساعات ',
   'השעות שכתבת הן רק חלק מהמשמרת':'الساعات التي كتبتموها هي جزء من المناوبة فقط', 'כל המשמרת':'كل المناوبة', 'אפשר לשבץ אותי':'يمكن تعييني', 'רק':'فقط', 'שינוי':'تغيير',
   // the cards of the first screen: "משימות משתנות" (14zr) and the two-week schedule (14zq) — the checks of 21.11
   'משימות משתנות':'مهام متغيرة', "צ'ק ליסט, מוניות וכו'":'قائمة مهام، سيارات أجرة وغيرها',
@@ -19826,9 +19834,10 @@ function twAskWhole(day, shift, pt, cur){
   return new Promise(resolve => {
     let done = false; const end = v => { if(done) return; done = true; sh.remove(); resolve(v); };
     const sub = pt.cutStart && pt.cutEnd ? `לא לפני ${pt.from} ולא אחרי ${pt.to}` : pt.cutStart ? `לא לשבץ אותי לפני ${pt.from}` : `לא לשבץ אותי אחרי ${pt.to}`;
-    const sh = twSheet(`<h2>ביום ${DOW_NAMES[dowOf(day)]} ${twL(twShort(day))} סימנת גם ${TW_SHIFT[shift]}</h2><div class="pnote">השעות שכתבת הן רק חלק מהמשמרת.</div>
-      <div class="tw-whole-ask"><button type="button" class="btn ghost${cur === 'whole' ? ' on' : ''}" data-tw-w="1"><b>כל המשמרת</b><small>אפשר לשבץ אותי ${twL(pt.full[0] + '–' + pt.full[1])}</small></button>
-      <button type="button" class="btn ghost${cur === 'part' ? ' on' : ''}" data-tw-w="0"><b>רק ${twL(pt.from + '–' + pt.to)}</b><small>${sub}</small></button></div>`);
+    // (the words are Guy's, 3.12.2026: the first wording, "ביום שני 4/1 סימנת גם צהריים" / "כל המשמרת" / "רק 15:00–19:00", confused)
+    const sh = twSheet(`<h2>סימנת גם משמרת מלאה וגם שעות אחרות</h2><div class="pnote">איך להתייחס לזה?</div>
+      <div class="tw-whole-ask"><button type="button" class="btn ghost${cur === 'whole' ? ' on' : ''}" data-tw-w="1"><b>אפשר לשבץ אותי בכל המשמרת</b><small>${twL(pt.full[0] + '–' + pt.full[1])}</small></button>
+      <button type="button" class="btn ghost${cur === 'part' ? ' on' : ''}" data-tw-w="0"><b>שבצו אותי רק ב-${twL(pt.from + '–' + pt.to)}</b><small>${sub}</small></button></div>`);
     sh._onClose = () => end(null);
     sh.querySelectorAll('[data-tw-w]').forEach(b => b.addEventListener('click', () => end(b.dataset.twW === '1')));
     sh.addEventListener('click', e => { if(e.target === sh) end(null); });
@@ -19992,8 +20001,13 @@ function twMineHtml(){
       if(!by.M && !by.A && twSlots(addDays(day, -1)).some(s => s.shift === 'W')) return k === 'M' ? '<div class="tw-pref-cont mini" style="grid-row:span 2">המשך סוף שבוע</div>' : k === 'A' ? '' : by.N ? mini(day, by.N) : '<span class="tw-pref-none"></span>';
       return by[k] ? mini(day, by[k]) : '<span class="tw-pref-none"></span>';
     }).join('');
+    // (Guy 3.12.2026) her other hours are seen inside the day itself: one more row under the night, only in a week that has such hours;
+    // a tap opens them for a change. The line under the week stays (what counts, the whole shift / only the hours, the removal)
+    const oCell = (d, o) => { const t = `<span class="tw-co-h" dir="ltr"><i>${twHm(o.from_time)}–</i><i>${twHm(o.to_time)}</i></span>`, lab = `${DOW_NAMES[dowOf(d)]} ${twShort(d)}, שעות אחרות: ${twHm(o.from_time)}–${twHm(o.to_time)}`;
+      return can ? `<button type="button" class="tw-pref mini tw-cal-oth" data-tw-other-edit="${d}" aria-label="${lab}. שינוי השעות">${t}</button>` : `<div class="tw-pref mini tw-cal-oth" aria-label="${lab}">${t}</div>`; };
+    const oRow = !others.length ? '' : '<div class="tw-cal-kind tw-cal-kind-oth"><b>שעות אחרות</b></div>' + wd.map(d => { const o = twOtherOf(person.id, d); return o ? oCell(d, o) : '<span class="tw-pref-none"></span>'; }).join('');
     return `<section class="tw-pweek cur"><h3>שבוע ${w + 1} מתוך 2 <span class="tw-wk-range">${twL(twShort(wd[0]) + '–' + twShort(wd[6]))}</span></h3>
-      <div class="tw-cal"><span></span>${wd.map(d => dayBtn(d, 'tw-cal-day')).join('')}${TW_ROWS.map(row).join('')}</div>
+      <div class="tw-cal"><span></span>${wd.map(d => dayBtn(d, 'tw-cal-day')).join('')}${TW_ROWS.map(row).join('')}${oRow}</div>
       ${others.map(([d, o]) => `<div class="tw-pother">${DOW_NAMES[dowOf(d)]} ${twShort(d)}, שעות אחרות: <b>${twL(twHm(o.from_time) + '–' + twHm(o.to_time))}</b>${twOtherNote(o, can)}${can ? ` <button type="button" class="tw-x" data-tw-other-del="${d}" aria-label="הסרת השעות האחרות של יום ${DOW_NAMES[dowOf(d)]}">✕</button>` : ''}</div>`).join('')}</section>`;
   };
   const dayRow = day => {
@@ -20101,6 +20115,7 @@ function twMineWire(box){
   box.querySelectorAll('[data-tw-view]').forEach(b => b.addEventListener('click', () => { const cal = b.dataset.twView === 'cal'; if(cal === !!TW.cal) return; TW.cal = cal; try { localStorage.setItem('mercury-tw-cal', cal ? '1' : ''); } catch(e){} twKeepScroll(); }));
   box.querySelectorAll('[data-tw-wk]').forEach(b => b.addEventListener('click', () => { const w = +b.dataset.twWk; if(w === TW.week) return; TW.week = w; twKeepScroll(); }));
   go('#tw-other', async () => { if(await forOk()) twOtherSheet(person); });
+  box.querySelectorAll('[data-tw-other-edit]').forEach(b => b.addEventListener('click', async () => { if(await forOk()) twOtherSheet(person, b.dataset.twOtherEdit); }));          // (her hours inside the day, the calendar view)
   go('#tw-submit', () => twBeforeSubmit(person));
   box.querySelectorAll('[data-tw-whole]').forEach(b => b.addEventListener('click', async () => {          // ("שינוי": the whole shift, or only her hours)
     if(!(await forOk())) return;
@@ -20138,11 +20153,12 @@ function twSheet(html){
   return wrap;
 }
 // hours of one's own on a day: which day, from when, until when
-function twOtherSheet(person){
-  const all = twDays(TW.period), wide = TW.cal || window.matchMedia('(min-width:900px)').matches, days = wide ? all : all.slice(TW.week * 7, TW.week * 7 + 7);
+function twOtherSheet(person, pick){          // (pick: the day whose hours are opened for a change, from the calendar view)
+  const all = twDays(TW.period), wide = TW.cal || window.matchMedia('(min-width:900px)').matches, days = wide || pick ? all : all.slice(TW.week * 7, TW.week * 7 + 7);
+  const cur = pick ? twOtherOf(person.id, pick) : null;
   const sh = twSheet(`<h2>שעות אחרות</h2><div class="pnote">${TW_OTHER_MIN} שעות ומעלה נספרות כמשמרת.</div>
-    <div class="tw-form tw-form-col"><label>יום <select id="tw-o-day">${days.map(d => `<option value="${d}">${DOW_NAMES[dowOf(d)]} ${twShort(d)}</option>`).join('')}</select></label>
-      <label>משעה <input type="time" id="tw-o-from" value="12:00" step="900"></label><label>עד שעה <input type="time" id="tw-o-to" value="20:00" step="900"></label></div>
+    <div class="tw-form tw-form-col"><label>יום <select id="tw-o-day">${days.map(d => `<option value="${d}"${d === pick ? ' selected' : ''}>${DOW_NAMES[dowOf(d)]} ${twShort(d)}</option>`).join('')}</select></label>
+      <label>משעה <input type="time" id="tw-o-from" value="${cur ? twHm(cur.from_time) : '12:00'}" step="900"></label><label>עד שעה <input type="time" id="tw-o-to" value="${cur ? twHm(cur.to_time) : '20:00'}" step="900"></label></div>
     <div class="confirm-actions"><button type="button" class="btn" id="tw-o-save">שמירה</button><button type="button" class="btn ghost" data-tw-close>ביטול</button></div>`);
   sh.querySelector('#tw-o-save').addEventListener('click', () => {
     const day = sh.querySelector('#tw-o-day').value, from = sh.querySelector('#tw-o-from').value, to = sh.querySelector('#tw-o-to').value, period = TW.period;
